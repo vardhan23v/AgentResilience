@@ -18,11 +18,11 @@ Status legend: **[implemented]** = present in `src/` and read-verified; **[plann
 ```
 .agentresilience/
   journal.jsonl                     # authority [implemented format]
-  index.sqlite                      # rebuildable index [planned]
+  store.sqlite                      # rebuildable SQLite projection [implemented]
   checkpoints/
     <checkpointId>/
-      manifest.json                 # CheckpointManifest [planned writer]
-      blobs/<sha256>                # content-addressed file bytes [planned]
+      manifest.json                 # CheckpointManifest [implemented writer]
+      blobs/<sha256>                # content-addressed file bytes [implemented]
 ```
 
 See `docs/checkpoint-format.md` for the manifest schema and integrity rules.
@@ -34,13 +34,13 @@ See `docs/checkpoint-format.md` for the manifest schema and integrity rules.
 | `src/types.ts` | Shared contracts: `JournalRecord`, `OpClass` A/B/C, `CheckpointManifest`/`FileEntry`, `PendingOp`, `ConsistencyReport`, `RecoveryReport` | **[implemented]** (88 lines) |
 | `src/journal.ts` | Append-only hash-chained JSONL: canonical SHA-256 chaining (`prevHash`), single-write+fsync append, torn-tail detection, `JournalCorruptionError` on mid-file damage, secret redaction, op lifecycle (`beginOp`/`recordEffect`/`recordAck`/`recordResult`/`reconcile`), `pendingOps()` IN_DOUBT derivation | **[implemented]** |
 | `src/git.ts` | Git plumbing: repo root/HEAD/branch, `status --porcelain=v1 -z` parsing (incl. renames), `worktreeAdd` | **[implemented]** |
-| Checkpoint capture | Walk `statusEntries`, hash files (never follow symlinks), write blobs + `manifest.json`, append `CHECKPOINT` record with `journalSeq` + `parentId` lineage | **[planned]** |
-| SQLite index | Queryable mirror (records, pending ops, checkpoints, drift) rebuilt by replaying the journal; deletable at any time | **[planned]** — ADR-0001 |
-| `check` / consistency | Load+verify journal, diff live tree vs last manifest, classify pending ops → `ConsistencyReport` verdict | **[planned]** |
-| Recovery | Select checkpoint, (optionally) create detached worktree, restore blobs, re-hash verify, emit `RecoveryReport`; class-C ops surfaced as IN_DOUBT, never retried | **[planned]** |
-| Reconciler adapters | Caller-supplied read-only lookups (HTTP-by-idempotency-key, `git ls-remote`, DB probe) producing `RECONCILE` outcomes | **[planned]** — contract only |
-| Lock / heartbeat | Distinguish dead vs still-running session for crash detection | **[planned]** — until then detection is "suspected" |
-| CLI (`ares`, per `package.json` bin) | `check`, `checkpoint`, `restore`, `reconcile` subcommands over the above | **[planned]** — no `src/cli.ts` yet |
+| Checkpoint capture | Walk `statusEntries`, hash regular files, preserve symlink metadata, write content-addressed blobs + atomic `manifest.json`, append `CHECKPOINT` record with `journalSeq` + `parentId` lineage | **[implemented]** (`src/checkpoint.ts`) |
+| SQLite index | Rebuildable projection of sessions, operations and checkpoints, synchronized from the journal in a transaction; deletable and rebuildable | **[implemented]** (`src/store.ts`, file `store.sqlite`) |
+| `status` / consistency | Load and verify journal, compare live tree with the latest checkpoint, classify pending and in-doubt operations → `ConsistencyReport` | **[implemented]** (`analyzeConsistency` in `src/recovery.ts`, CLI `status`) |
+| Recovery | Restore to a separate destination or in place with explicit authorization; preflight paths/blobs, quarantine overwritten files, verify restored hashes, and report class-C in-doubt operations without retrying them | **[implemented]** (`src/recovery.ts`) |
+| Reconciler adapters | Built-in provider-specific read-only lookups (HTTP-by-idempotency-key, `git ls-remote`, DB probe) | **[planned]**. Manual/operator `op reconcile` recording is implemented in the journal and CLI; automatic external lookup adapters are not. |
+| Recovery lock | Exclusive lock around recovery operations, with stale-lock handling | **[implemented]** (`src/security.ts`) |\n| Session heartbeat | Distinguish dead from still-running sessions for definitive crash detection | **[planned]** — until then crash detection is "suspected" |
+| CLI (`ares`, per `package.json` bin) | `init`, `checkpoint`, `status`, `journal verify/tail`, `recover`, `verify`, `op begin/ack/complete/reconcile`, `checkpoints list/prune` | **[implemented]** (`src/cli.ts`) |
 
 ## Data flow
 
@@ -83,6 +83,6 @@ Three-way merging of post-crash external edits (rewind-style); replacing git his
 ## Assumptions & limits
 
 - Single host, local filesystem with working `fsync` semantics; node ≥22.5 (`package.json` engines).
-- Crash detection without the planned lock/heartbeat is *suspicion*, not proof.
+- Crash detection without a session heartbeat is *suspicion*, not proof. The recovery lock prevents concurrent recovery mutations; it does not establish that an agent process has died.
 - Blob GC / cross-checkpoint dedup planned; before that, duplicate content across checkpoints costs duplicate disk.
 - Journal records store intents/receipts (redacted), never file contents or full external payloads.
