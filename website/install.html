@@ -32,31 +32,24 @@
 <div class="wrap">
 
 <div class="page-head">
+<p class="sec-index">INSTALL — FROM SOURCE</p>
 <h1>Install AgentResilience</h1>
 <p class="lede">From source, in about a minute. No account, no telemetry, no npm publication yet.</p>
 </div>
 
 <section class="section" aria-labelledby="prerequisites-heading">
-<div class="panel">
-<div class="panel-head"><h2 id="prerequisites-heading">Prerequisites</h2></div>
-<dl class="kv">
-<dt>Runtime</dt>
-<dd>Node &gt;=22.5 — the built-in <code>node:sqlite</code> module requires 22.5 or newer. CI tested Node 22 and 24.</dd>
-<dt>Version control</dt>
-<dd><code>git</code> — checkpoints capture git-visible changes in your repository.</dd>
-<dt>Disk</dt>
-<dd>~55 MB tarball / source clone.</dd>
-<dt>Operating system</dt>
-<dd>macOS and Linux verified in CI (Ubuntu and macOS runners). Windows is experimental and not CI-tested — see the Windows tab below.</dd>
-<dt>Distribution</dt>
-<dd>Source install from GitHub, or the release tarball on the <a href="releases.html">Releases page</a>. AgentResilience is not published to npm — a registry check returns 404, so there is no npm package to install yet.</dd>
-</dl>
+<div class="section-head"><p class="sec-index">01 — Prerequisites</p><h2 id="prerequisites-heading">Prerequisites</h2></div>
+<div class="rows">
+<div class="row"><h3>Runtime</h3><p>Node &gt;=22.5 — the built-in <code>node:sqlite</code> module requires 22.5 or newer. CI tested Node 22 and 24.</p></div>
+<div class="row"><h3>Version control</h3><p><code>git</code> — checkpoints capture git-visible changes in your repository.</p></div>
+<div class="row"><h3>Disk</h3><p>~55 MB tarball / source clone.</p></div>
+<div class="row"><h3>Operating system</h3><p>macOS and Linux verified in CI (Ubuntu and macOS runners). Windows is experimental and not CI-tested — see the Windows tab below.</p></div>
+<div class="row"><h3>Distribution</h3><p>Source install from GitHub, or the release tarball on the <a href="releases.html">Releases page</a>. AgentResilience is not published to npm — a registry check returns 404, so there is no npm package to install yet.</p></div>
 </div>
 </section>
 
 <section class="section" aria-labelledby="install-by-os-heading">
-<h2 id="install-by-os-heading">Install by operating system</h2>
-<p>The commands are the same on macOS and Linux. On Windows they should work in PowerShell, but they are not CI-verified.</p>
+<div class="section-head"><p class="sec-index">02 — Install by operating system</p><h2 id="install-by-os-heading">Install by operating system</h2><p>The commands are the same on macOS and Linux. On Windows they should work in PowerShell, but they are not CI-verified.</p></div>
 
 <div class="tabs">
 <div class="tablist" role="tablist" aria-label="Operating system">
@@ -106,8 +99,7 @@ node dist\cli.js init</code></pre>
 </section>
 
 <section class="section" aria-labelledby="first-run-heading">
-<h2 id="first-run-heading">First run</h2>
-<p>Building the clone only puts the CLI on disk. Initialise AgentResilience inside the repository you want to protect. This example assumes the clone and your project are siblings — adjust the path to wherever you cloned it:</p>
+<div class="section-head"><p class="sec-index">03 — First run</p><h2 id="first-run-heading">First run</h2><p>Building the clone only puts the CLI on disk. Initialise AgentResilience inside the repository you want to protect. This example assumes the clone and your project are siblings — adjust the path to wherever you cloned it:</p></div>
 <div class="codeblock">
 <button class="copy-btn" type="button" data-copy-target="#first-run" aria-label="Copy first run commands">Copy</button>
 <pre><code class="language-bash" id="first-run">cd my-project
@@ -117,8 +109,7 @@ node ../AgentResilience/dist/cli.js init</code></pre>
 </section>
 
 <section class="section" aria-labelledby="verify-heading">
-<h2 id="verify-heading">Verify the install</h2>
-<p>From the AgentResilience clone directory, confirm the CLI responds and note exactly which checkout you built. There is no <code>--version</code> flag in v0.1.0, so use <code>git log</code> to confirm the checkout:</p>
+<div class="section-head"><p class="sec-index">04 — Verify the install</p><h2 id="verify-heading">Verify the install</h2><p>From the AgentResilience clone directory, confirm the CLI responds and note exactly which checkout you built. There is no <code>--version</code> flag in v0.1.0, so use <code>git log</code> to confirm the checkout:</p></div>
 <div class="codeblock">
 <button class="copy-btn" type="button" data-copy-target="#verify-install" aria-label="Copy verify install commands">Copy</button>
 <pre><code class="language-bash" id="verify-install">node dist/cli.js help
@@ -128,8 +119,8 @@ git log -1 --oneline</code></pre>
 </section>
 
 <section class="section" aria-labelledby="upgrade-heading">
-<h2 id="upgrade-heading">Upgrade</h2>
-<p>From the clone directory, pull the latest source, reinstall dependencies, and rebuild:</p>
+<div class="section-head"><p class="sec-index">05 — Upgrade</p><h2 id="upgrade-heading">Upgrade</h2></div>
+<div class="rows"><div class="row"><h3>Pull, reinstall, rebuild</h3><p>From the clone directory, pull the latest source, reinstall dependencies, and rebuild:</p></div></div>
 <div class="codeblock">
 <button class="copy-btn" type="button" data-copy-target="#upgrade-install" aria-label="Copy upgrade commands">Copy</button>
 <pre><code class="language-bash" id="upgrade-install">cd AgentResilience
@@ -141,8 +132,8 @@ npm run build</code></pre>
 </section>
 
 <section class="section" aria-labelledby="uninstall-heading">
-<h2 id="uninstall-heading">Uninstall</h2>
-<p>Delete the clone, and delete the <code>.agentresilience/</code> directory in each repository you initialised.</p>
+<div class="section-head"><p class="sec-index">06 — Uninstall</p><h2 id="uninstall-heading">Uninstall</h2></div>
+<div class="rows"><div class="row"><h3>Delete the clone and the store</h3><p>Delete the clone, and delete the <code>.agentresilience/</code> directory in each repository you initialised.</p></div></div>
 <div class="callout callout-warn">
 <strong>Deleting <code>.agentresilience/</code> destroys recovery history</strong>
 <p>The journal and checkpoints live in <code>.agentresilience/</code>. Deleting it permanently removes the records needed to restore earlier work. Back up that directory first if you might need it.</p>
@@ -150,7 +141,7 @@ npm run build</code></pre>
 </section>
 
 <section class="section" aria-labelledby="tarball-heading">
-<h2 id="tarball-heading">Alternative: release tarball</h2>
+<div class="section-head"><p class="sec-index">07 — Release tarball</p><h2 id="tarball-heading">Alternative: release tarball</h2></div>
 <div class="panel">
 <div class="panel-head"><h3>Portable built CLI</h3></div>
 <p>Prefer not to build? Download <code>agentresilience-0.1.0.tgz</code> from the <a href="releases.html">Releases page</a>, unpack it, and run the built CLI directly with Node from inside your target repository:</p>
@@ -170,7 +161,7 @@ node &lt;path&gt;/dist/cli.js init</code></pre>
 </section>
 
 <section class="section" aria-labelledby="troubleshooting-heading">
-<h2 id="troubleshooting-heading">Troubleshooting</h2>
+<div class="section-head"><p class="sec-index">08 — Troubleshooting</p><h2 id="troubleshooting-heading">Troubleshooting</h2></div>
 <div class="table-wrap">
 <table class="table">
 <thead>

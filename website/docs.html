@@ -29,7 +29,7 @@
 <div class="header-actions"><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience" target="_blank" rel="noopener">GitHub</a><button class="theme-toggle" type="button" aria-label="Switch to light theme">Light</button></div>
 </div></header>
 <main id="main"><div class="wrap">
-<div class="page-head"><h1>Documentation</h1><p>Architecture, CLI reference, and the exact recovery guarantees of AgentResilience v0.1.0. Anything not listed as implemented is planned and labelled as such.</p></div>
+<div class="page-head"><p class="sec-index">REFERENCE — V0.1.0</p><h1>Documentation</h1><p>Architecture, CLI reference, and the exact recovery guarantees of AgentResilience v0.1.0. Anything not listed as implemented is planned and labelled as such.</p></div>
 <div class="docs-layout">
 <aside class="sidebar">
 <input class="doc-search" type="search" placeholder="Search this page…" aria-label="Search documentation sections">
@@ -41,7 +41,7 @@
 
 <section id="architecture">
 <h2>Architecture</h2>
-<p>AgentResilience runs locally, on your machine, with zero runtime dependencies. It requires Node &gt;=22.5, using the built-in <code>node:sqlite</code> module (WAL mode, <code>synchronous=FULL</code>). The only devDependencies are <code>typescript</code> and <code>@types/node</code>.</p>
+<p class="lede">AgentResilience runs locally, on your machine, with zero runtime dependencies. It requires Node &gt;=22.5, using the built-in <code>node:sqlite</code> module (WAL mode, <code>synchronous=FULL</code>). The only devDependencies are <code>typescript</code> and <code>@types/node</code>.</p>
 <p>The SQLite store is a <strong>rebuildable index</strong>. The journal is authoritative: if the index is lost, it can be rebuilt from the journal, never the other way around.</p>
 <p>All state lives in one directory inside your repository:</p>
 <div class="codeblock"><button class="copy-btn" type="button" data-copy-target="#code-layout">Copy</button><pre><code class="language-text" id="code-layout">.agentresilience/
@@ -56,7 +56,7 @@
 
 <section id="cli">
 <h2>CLI reference</h2>
-<p>Every command prints <strong>one</strong> pretty-JSON document to stdout. Errors are JSON on stderr with exit code 1. Session resolution is: CLI flags first, then <code>session.json</code>, then an ephemeral session — reported in the output as <code>sessionHandoff</code>.</p>
+<p class="lede">Every command prints <strong>one</strong> pretty-JSON document to stdout. Errors are JSON on stderr with exit code 1. Session resolution is: CLI flags first, then <code>session.json</code>, then an ephemeral session — reported in the output as <code>sessionHandoff</code>.</p>
 <div class="table-wrap"><table class="table">
 <thead><tr><th>Command</th><th>Purpose</th><th>Key flags</th></tr></thead>
 <tbody>
@@ -85,7 +85,7 @@ ares verify --checkpoint &lt;id&gt;</code></pre></div>
 
 <section id="configuration">
 <h2>Configuration</h2>
-<p>There is <strong>no configuration file in v0.1.0</strong>, and no environment variables are required. Configuration is exactly two things: the <code>session.json</code> written by <code>init</code>, and the CLI flags you pass.</p>
+<p class="lede">There is <strong>no configuration file in v0.1.0</strong>, and no environment variables are required. Configuration is exactly two things: the <code>session.json</code> written by <code>init</code>, and the CLI flags you pass.</p>
 <div class="codeblock"><button class="copy-btn" type="button" data-copy-target="#code-session">Copy</button><pre><code class="language-json" id="code-session">{
   "taskId": "…",
   "sessionId": "…",

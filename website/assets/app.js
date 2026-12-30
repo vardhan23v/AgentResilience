@@ -168,6 +168,68 @@
     go(reducedMotion ? STEPS.length - 1 : 1);
   }
 
+  /* Recovery timeline — signature visualisation, real v0.1.0 concepts only */
+  var rail = document.querySelector(".tl-rail");
+  if (rail) {
+    var TL_STAGES = [
+      { title: "The agent works — intent first", text: "Before an operation executes, its intent is appended to the hash-chained journal and fsynced. From this moment, a crash cannot erase the fact that the operation was attempted.", code: "ares op begin --class A --intent \"edit src/auth.ts\"" },
+      { title: "Checkpoint: the tree, by hash", text: "Changed, added, deleted, renamed and untracked files are stored as content-addressed blobs. Unchanged files reuse their existing blob — checkpoints are incremental, with lineage to the previous one.", code: "ares checkpoint --note \"auth refactor, tests pending\"" },
+      { title: "Unexpected failure", text: "The process is killed, the terminal closes, the machine restarts. No SESSION_END is written — the journal simply stops. That absence is itself evidence.", code: "# terminal dies mid-edit — no cleanup runs" },
+      { title: "Drift detected, nothing guessed", text: "ares status compares the working tree against the last checkpoint and the journal. Files edited since the checkpoint and operations left unfinished are named explicitly — including external ones whose outcome is now IN_DOUBT.", code: "ares status\n→ { \"verdict\": \"drifted\", \"drift\": [\"src/auth.ts\"] }" },
+      { title: "Recovery without overwriting you", text: "Restoration defaults to a fresh git worktree; your current tree is never overwritten without explicit --force, and in-place restores quarantine overwritten files first.", code: "ares recover --checkpoint <id> --into ../restored" },
+      { title: "Verification: restored ≠ finished", text: "Every restored file is re-hashed against the checkpoint manifest. stateRestored is reported separately from taskComplete, which stays unknown until your tests actually pass.", code: "ares verify --checkpoint <id>\n→ { \"ok\": true }" }
+    ];
+    var tlStages = Array.prototype.slice.call(rail.querySelectorAll(".tl-stage"));
+    var tlFill = rail.querySelector(".tl-fill");
+    var tlPrev = document.querySelector(".tl-prev");
+    var tlNext = document.querySelector(".tl-next");
+    var tlPlay = document.querySelector(".tl-play");
+    var tlTitle = document.querySelector(".tl-detail-title");
+    var tlText = document.querySelector(".tl-detail-text");
+    var tlCode = document.querySelector(".tl-detail-code");
+    var tlLive = document.querySelector(".tl-live");
+    var tlIndex = 0, tlTimer = null;
+    var tlMobile = window.matchMedia("(max-width: 760px)");
+    function tlRender(i) {
+      tlIndex = Math.max(0, Math.min(TL_STAGES.length - 1, i));
+      tlStages.forEach(function (btn, j) {
+        btn.classList.toggle("is-active", j === tlIndex);
+        btn.classList.toggle("is-done", j < tlIndex);
+        if (j === tlIndex) btn.setAttribute("aria-current", "step"); else btn.removeAttribute("aria-current");
+      });
+      var pct = (tlIndex / (TL_STAGES.length - 1)) * 100;
+      if (tlMobile.matches) { tlFill.style.height = pct + "%"; tlFill.style.width = "2px"; }
+      else { tlFill.style.width = pct + "%"; tlFill.style.height = "2px"; }
+      if (tlTitle) tlTitle.textContent = TL_STAGES[tlIndex].title;
+      if (tlText) tlText.textContent = TL_STAGES[tlIndex].text;
+      if (tlCode) tlCode.textContent = TL_STAGES[tlIndex].code;
+      if (tlLive) tlLive.textContent = "Stage " + (tlIndex + 1) + " of " + TL_STAGES.length + ": " + TL_STAGES[tlIndex].title;
+      if (tlPrev) tlPrev.disabled = tlIndex <= 0;
+      if (tlNext) tlNext.disabled = tlIndex >= TL_STAGES.length - 1;
+      if (tlPlay) tlPlay.textContent = tlIndex >= TL_STAGES.length - 1 ? "Replay" : "Play";
+    }
+    tlStages.forEach(function (btn) {
+      btn.addEventListener("click", function () { tlRender(parseInt(btn.getAttribute("data-stage"), 10)); });
+    });
+    if (tlPrev) tlPrev.addEventListener("click", function () { tlRender(tlIndex - 1); });
+    if (tlNext) tlNext.addEventListener("click", function () { tlRender(tlIndex + 1); });
+    if (tlPlay) tlPlay.addEventListener("click", function () {
+      if (tlTimer) { clearInterval(tlTimer); tlTimer = null; tlPlay.textContent = "Play"; return; }
+      if (reducedMotion || tlIndex >= TL_STAGES.length - 1) {
+        if (tlIndex >= TL_STAGES.length - 1) tlRender(0);
+        tlRender(TL_STAGES.length - 1);
+        return;
+      }
+      tlPlay.textContent = "Pause";
+      tlTimer = setInterval(function () {
+        if (tlIndex >= TL_STAGES.length - 1) { clearInterval(tlTimer); tlTimer = null; tlRender(TL_STAGES.length - 1); return; }
+        tlRender(tlIndex + 1);
+      }, 2400);
+    });
+    if (tlMobile.addEventListener) tlMobile.addEventListener("change", function () { tlRender(tlIndex); });
+    tlRender(reducedMotion ? TL_STAGES.length - 1 : 1);
+  }
+
   /* Releases — live from the GitHub API (public repo, no key needed) */
   var releaseList = document.getElementById("release-list");
   if (releaseList) {

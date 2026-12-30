@@ -1,0 +1,7 @@
+Fonts in this directory are distributed under the SIL Open Font License 1.1:
+- Archivo (Omnibus-Type) — @fontsource/archivo
+- JetBrains Mono (JetBrains) — @fontsource/jetbrains-mono
+- Playfair Display (Claus Eggers Sørensen) — @fontsource/playfair-display
+
+Full license text: https://openfontlicense.org (OFL 1.1). WOFF2 files obtained
+from the Fontsource npm packages, which redistribute these OFL fonts.

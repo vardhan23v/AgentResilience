@@ -30,6 +30,7 @@
 <main id="main">
 <div class="wrap">
 <div class="page-head">
+<p class="sec-index">Integrations — Support matrix</p>
 <h1>Agent integrations</h1>
 <p class="lede">Adapters translate real host events into journal records — nothing more. Where a host has no proven event surface, the status says so plainly.</p>
 </div>
@@ -84,78 +85,88 @@
 </section>
 <section aria-labelledby="agents-title">
 <h2 id="agents-title">Per-agent adapters</h2>
-<div class="stack">
-<article class="panel">
-<div class="panel-head"><h3>Generic adapter</h3><span class="badge badge-ok">Supported</span></div>
-<dl class="kv">
-<dt>In the repository</dt>
-<dd><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/generic/adapter.ts" target="_blank" rel="noopener"><code>integrations/generic/adapter.ts</code></a> — the provider-independent contract every host adapter maps onto: <code>sessionStart</code>, <code>beforeTool</code>, <code>afterTool</code>.</dd>
-<dt>Live test must prove</dt>
-<dd><ul>
+<div class="rows">
+<article class="row">
+<div>
+<h3>Generic adapter</h3>
+<p class="row-meta"><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/generic/adapter.ts" target="_blank" rel="noopener"><code>integrations/generic/adapter.ts</code></a></p>
+</div>
+<div>
+<p><span class="badge badge-ok">Supported</span></p>
+<p>The provider-independent contract every host adapter maps onto: <code>sessionStart</code>, <code>beforeTool</code>, <code>afterTool</code>.</p>
+<p><strong>Live test must prove:</strong></p>
+<ul>
 <li>A host harness driving sessionStart / beforeTool / afterTool produces matching journal records.</li>
 <li>afterTool without a real externalId journals a RESULT, never an ACK.</li>
 <li><code>poll()</code> reports unsupported instead of inventing state.</li>
-</ul></dd>
-<dt>Honest limits</dt>
-<dd>Library only — it ships no host wiring. <code>poll()</code> is unsupported by design, because there is no real host event to translate.</dd>
-</dl>
+</ul>
+<p><strong>Honest limits:</strong> Library only — it ships no host wiring. <code>poll()</code> is unsupported by design, because there is no real host event to translate.</p>
+</div>
 </article>
-<article class="panel">
-<div class="panel-head"><h3>Claude Code</h3><span class="badge badge-exp">Experimental</span></div>
-<dl class="kv">
-<dt>In the repository</dt>
-<dd><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/claude-code/adapter.ts" target="_blank" rel="noopener"><code>integrations/claude-code/adapter.ts</code></a> — maps <code>settings.json</code> hooks (SessionStart, PreToolUse, PostToolUse, Stop) onto the generic contract.</dd>
-<dt>Live test must prove</dt>
-<dd><ul>
+<article class="row">
+<div>
+<h3>Claude Code</h3>
+<p class="row-meta"><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/claude-code/adapter.ts" target="_blank" rel="noopener"><code>integrations/claude-code/adapter.ts</code></a></p>
+</div>
+<div>
+<p><span class="badge badge-exp">Experimental</span></p>
+<p>Maps <code>settings.json</code> hooks (SessionStart, PreToolUse, PostToolUse, Stop) onto the generic contract.</p>
+<p><strong>Live test must prove:</strong></p>
+<ul>
 <li>Hook payload field names against a real Claude Code install.</li>
 <li>Each real event is journaled exactly once, with no duplicates on hook retries.</li>
 <li>Stop-hook behaviour on a clean exit versus a killed process.</li>
-</ul></dd>
-<dt>Honest limits</dt>
-<dd>Not live-tested yet. Bash commands are classified B or C by push/deploy keyword matching — a documented heuristic that can misclassify. Read-only tools are skipped, so they produce no journal records.</dd>
-</dl>
+</ul>
+<p><strong>Honest limits:</strong> Not live-tested yet. Bash commands are classified B or C by push/deploy keyword matching — a documented heuristic that can misclassify. Read-only tools are skipped, so they produce no journal records.</p>
+</div>
 </article>
-<article class="panel">
-<div class="panel-head"><h3>OpenCode</h3><span class="badge badge-exp">Experimental</span></div>
-<dl class="kv">
-<dt>In the repository</dt>
-<dd><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/opencode/adapter.ts" target="_blank" rel="noopener"><code>integrations/opencode/adapter.ts</code></a> — maps the OpenCode plugin events <code>tool.execute.before</code> and <code>tool.execute.after</code> onto the generic contract.</dd>
-<dt>Live test must prove</dt>
-<dd><ul>
+<article class="row">
+<div>
+<h3>OpenCode</h3>
+<p class="row-meta"><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/opencode/adapter.ts" target="_blank" rel="noopener"><code>integrations/opencode/adapter.ts</code></a></p>
+</div>
+<div>
+<p><span class="badge badge-exp">Experimental</span></p>
+<p>Maps the OpenCode plugin events <code>tool.execute.before</code> and <code>tool.execute.after</code> onto the generic contract.</p>
+<p><strong>Live test must prove:</strong></p>
+<ul>
 <li>The emitted event names and payload field names match what the adapter reads.</li>
 <li>A stable session id can be extracted from real plugin payloads.</li>
 <li>Bash operations journal as class B with no fabricated external detection.</li>
-</ul></dd>
-<dt>Honest limits</dt>
-<dd>Field names are unconfirmed against a live OpenCode build. Because no reliable external-effect signal exists yet, Bash stays class B rather than guessing at class C.</dd>
-</dl>
+</ul>
+<p><strong>Honest limits:</strong> Field names are unconfirmed against a live OpenCode build. Because no reliable external-effect signal exists yet, Bash stays class B rather than guessing at class C.</p>
+</div>
 </article>
-<article class="panel">
-<div class="panel-head"><h3>Codex</h3><span class="badge badge-exp">Experimental — partial</span></div>
-<dl class="kv">
-<dt>In the repository</dt>
-<dd><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/codex/adapter.ts" target="_blank" rel="noopener"><code>integrations/codex/adapter.ts</code></a> — maps Codex <code>notify</code> / hook payloads onto the generic contract where payloads exist.</dd>
-<dt>Live test must prove</dt>
-<dd><ul>
+<article class="row">
+<div>
+<h3>Codex</h3>
+<p class="row-meta"><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/codex/adapter.ts" target="_blank" rel="noopener"><code>integrations/codex/adapter.ts</code></a></p>
+</div>
+<div>
+<p><span class="badge badge-exp">Experimental — partial</span></p>
+<p>Maps Codex <code>notify</code> / hook payloads onto the generic contract where payloads exist.</p>
+<p><strong>Live test must prove:</strong></p>
+<ul>
 <li>Which payloads a current Codex build actually emits, version to version.</li>
 <li>Session and task identifiers are stable across a run.</li>
-</ul></dd>
-<dt>Honest limits</dt>
-<dd>Partial by design: <code>agent-turn-complete</code> journals nothing. A finished turn is not evidence that an external effect completed, so it is never recorded as one.</dd>
-</dl>
+</ul>
+<p><strong>Honest limits:</strong> Partial by design: <code>agent-turn-complete</code> journals nothing. A finished turn is not evidence that an external effect completed, so it is never recorded as one.</p>
+</div>
 </article>
-<article class="panel">
-<div class="panel-head"><h3>Cursor</h3><span class="badge badge-fallback">Fallback only</span></div>
-<dl class="kv">
-<dt>In the repository</dt>
-<dd><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/cursor/adapter.ts" target="_blank" rel="noopener"><code>integrations/cursor/adapter.ts</code></a> — a stub that returns <code>supported: false</code>.</dd>
-<dt>Live test must prove</dt>
-<dd><ul>
+<article class="row">
+<div>
+<h3>Cursor</h3>
+<p class="row-meta"><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/cursor/adapter.ts" target="_blank" rel="noopener"><code>integrations/cursor/adapter.ts</code></a></p>
+</div>
+<div>
+<p><span class="badge badge-fallback">Fallback only</span></p>
+<p>A stub that returns <code>supported: false</code>.</p>
+<p><strong>Live test must prove:</strong></p>
+<ul>
 <li>Nothing yet — there is no adapter behaviour to verify until Cursor exposes a stable public hook API.</li>
-</ul></dd>
-<dt>Honest limits</dt>
-<dd>No automatic journaling. Use manual CLI checkpointing (<code>ares checkpoint</code>), which works with Cursor today.</dd>
-</dl>
+</ul>
+<p><strong>Honest limits:</strong> No automatic journaling. Use manual CLI checkpointing (<code>ares checkpoint</code>), which works with Cursor today.</p>
+</div>
 </article>
 </div>
 </section>
