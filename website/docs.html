@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation — AgentResilience</title>
+<meta name="description" content="AgentResilience v0.1.0 documentation: architecture, CLI reference, journal format, checkpoint engine, recovery state machine, transaction classes, configuration, security, limitations, and troubleshooting.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AgentResilience">
+<meta property="og:title" content="Documentation — AgentResilience">
+<meta property="og:description" content="Architecture, CLI reference, and the exact recovery guarantees of AgentResilience v0.1.0.">
+<meta property="og:url" content="https://agentresilience.dev/docs.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Documentation — AgentResilience">
+<meta name="twitter:description" content="Architecture, CLI reference, and the exact recovery guarantees of AgentResilience v0.1.0.">
+<link rel="canonical" href="https://agentresilience.dev/docs.html">
+<meta name="theme-color" content="#0c0e11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0e11'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='12' font-weight='700' fill='%234cc2ff' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">AR</span>AgentResilience</a>
+<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+<nav class="nav-links" id="site-nav" aria-label="Primary">
+<a href="install.html">Install</a><a href="quickstart.html">Quick Start</a><a href="docs.html" aria-current="page">Docs</a><a href="integrations.html">Integrations</a><a href="releases.html">Releases</a><a href="community.html">Community</a>
+</nav>
+<div class="header-actions"><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience" target="_blank" rel="noopener">GitHub</a><button class="theme-toggle" type="button" aria-label="Switch to light theme">Light</button></div>
+</div></header>
+<main id="main"><div class="wrap">
+<div class="page-head"><h1>Documentation</h1><p>Architecture, CLI reference, and the exact recovery guarantees of AgentResilience v0.1.0. Anything not listed as implemented is planned and labelled as such.</p></div>
+<div class="docs-layout">
+<aside class="sidebar">
+<input class="doc-search" type="search" placeholder="Search this page…" aria-label="Search documentation sections">
+<nav aria-label="Documentation sections">
+<a href="#architecture">Architecture</a><a href="#cli">CLI reference</a><a href="#configuration">Configuration</a><a href="#checkpoint-engine">Checkpoint engine</a><a href="#journal">Journal format</a><a href="#recovery">Recovery state machine</a><a href="#transactions">Transaction classes</a><a href="#worktrees">Git worktrees</a><a href="#security">Security</a><a href="#limitations">Limitations</a><a href="#troubleshooting">Troubleshooting</a>
+</nav></aside>
+<div class="doc-main">
+<p id="doc-no-results" hidden>No sections match your search. <button class="copy-btn" id="doc-clear" type="button">Clear search</button></p>
+
+<section id="architecture">
+<h2>Architecture</h2>
+<p>AgentResilience runs locally, on your machine, with zero runtime dependencies. It requires Node &gt;=22.5, using the built-in <code>node:sqlite</code> module (WAL mode, <code>synchronous=FULL</code>). The only devDependencies are <code>typescript</code> and <code>@types/node</code>.</p>
+<p>The SQLite store is a <strong>rebuildable index</strong>. The journal is authoritative: if the index is lost, it can be rebuilt from the journal, never the other way around.</p>
+<p>All state lives in one directory inside your repository:</p>
+<div class="codeblock"><button class="copy-btn" type="button" data-copy-target="#code-layout">Copy</button><pre><code class="language-text" id="code-layout">.agentresilience/
+  journal.jsonl            authoritative, append-only journal
+  session.json             { taskId, sessionId, repoRoot }
+  store.sqlite             rebuildable index over the journal
+  blobs/&lt;sha256&gt;          content-addressed file blobs
+  checkpoints/&lt;id&gt;/manifest.json
+  quarantine/&lt;timestamp&gt;/  backups taken before in-place recovery</code></pre></div>
+<p>For the full design rationale, see <a href="https://github.com/vardhan23v/AgentResilience/blob/main/ARCHITECTURE.md" target="_blank" rel="noopener">ARCHITECTURE.md</a> in the repository.</p>
+</section>
+
+<section id="cli">
+<h2>CLI reference</h2>
+<p>Every command prints <strong>one</strong> pretty-JSON document to stdout. Errors are JSON on stderr with exit code 1. Session resolution is: CLI flags first, then <code>session.json</code>, then an ephemeral session — reported in the output as <code>sessionHandoff</code>.</p>
+<div class="table-wrap"><table class="table">
+<thead><tr><th>Command</th><th>Purpose</th><th>Key flags</th></tr></thead>
+<tbody>
+<tr><td><code>init</code></td><td>Create the store (<code>.agentresilience/</code>), <code>session.json</code>, and the first journal record.</td><td>—</td></tr>
+<tr><td><code>checkpoint</code></td><td>Capture the current working tree as a checkpoint.</td><td><code>--note</code>, plus <code>--task</code> / <code>--session</code> overrides</td></tr>
+<tr><td><code>status</code></td><td>Analyze journal and working tree; report a verdict. Exits 2 only if the journal is corrupt; exits 0 even when drifted.</td><td>—</td></tr>
+<tr><td><code>journal verify</code></td><td>Verify the full journal hash chain.</td><td>—</td></tr>
+<tr><td><code>journal tail</code></td><td>Print the most recent journal records.</td><td><code>-n N</code></td></tr>
+<tr><td><code>recover</code> (safe default)</td><td>Restore a checkpoint into a separate directory.</td><td><code>--checkpoint</code>, <code>--into DIR</code></td></tr>
+<tr><td><code>recover</code> (in place)</td><td>Restore a checkpoint over the current working tree. Refused without <code>--force</code> (exit 3).</td><td><code>--checkpoint</code>, <code>--in-place</code>, <code>[--files a,b]</code>, <code>--force</code></td></tr>
+<tr><td><code>verify</code></td><td>Recompute checkpoint blob hashes. <code>taskComplete</code> is verified only if hashes pass <em>and</em> the optional command passes.</td><td><code>--checkpoint</code>, <code>[--cmd "..."]</code> — the command runs only on explicit request</td></tr>
+<tr><td><code>op begin</code></td><td>Append an INTENT record before executing an operation.</td><td><code>--class A|B|C</code>, <code>--intent</code>, <code>--key</code> (required for class C)</td></tr>
+<tr><td><code>op ack</code></td><td>Record the external receipt for an operation.</td><td><code>--external-id</code></td></tr>
+<tr><td><code>op complete</code></td><td>Record the RESULT of an operation.</td><td>—</td></tr>
+<tr><td><code>op reconcile</code></td><td>Settle an uncertain operation after checking the external system.</td><td><code>--outcome confirmed|not-executed|in-doubt</code></td></tr>
+<tr><td><code>checkpoints list</code></td><td>List existing checkpoints.</td><td>—</td></tr>
+<tr><td><code>checkpoints prune</code></td><td>Delete all but the newest N checkpoints.</td><td><code>--keep N</code></td></tr>
+<tr><td><code>help</code></td><td>Print usage.</td><td>—</td></tr>
+</tbody></table></div>
+<div class="codeblock"><button class="copy-btn" type="button" data-copy-target="#code-cli-example">Copy</button><pre><code class="language-bash" id="code-cli-example">ares init
+ares checkpoint --note "auth refactor, tests pending"
+ares status
+ares recover --checkpoint &lt;id&gt; --into ../restored
+ares verify --checkpoint &lt;id&gt;</code></pre></div>
+</section>
+
+<section id="configuration">
+<h2>Configuration</h2>
+<p>There is <strong>no configuration file in v0.1.0</strong>, and no environment variables are required. Configuration is exactly two things: the <code>session.json</code> written by <code>init</code>, and the CLI flags you pass.</p>
+<div class="codeblock"><button class="copy-btn" type="button" data-copy-target="#code-session">Copy</button><pre><code class="language-json" id="code-session">{
+  "taskId": "…",
+  "sessionId": "…",
+  "repoRoot": "…"
+}</code></pre></div>
+<p>The store is always at <code>&lt;repo&gt;/.agentresilience</code>. Nothing is read from your home directory, and core features need no API keys and make no network calls.</p>
+</section>
+
+<section id="checkpoint-engine">
+<h2>Checkpoint engine</h2>
+<p>A checkpoint captures the delta between HEAD and your working tree. It runs <code>git status --porcelain=v1 -z --untracked-files=all</code> and records every modified, added, deleted, renamed, and untracked path.</p>
+<p>File contents are stored as content-addressed blobs under <code>blobs/&lt;sha256&gt;</code>, copied only if absent — so checkpoints are incremental: an unchanged file reuses its existing blob and mtime. Symlinks are recorded as <code>linkTarget</code> and never followed; paths under a symlinked ancestor are skipped.</p>
+<p>The manifest is written atomically (write to a temp file, fsync, rename). <code>verify</code> recomputes every blob hash and reports <code>{ ok, missing, mismatches }</code>. <code>checkpoints prune --keep N</code> removes all but the newest N checkpoints.</p>
+<div class="codeblock"><button class="copy-btn" type="button" data-copy-target="#code-manifest">Copy</button><pre><code class="language-json" id="code-manifest">{
+  "id": "…",
+  "parentId": "…",
+  "createdAt": "…",
+  "taskId": "…",
+  "sessionId": "…",
+  "note": "…",
+  "head": "…",
+  "branch": "…",
+  "journalSeq": 0,
+  "files": [
+    { "path": "…", "status": "modified", "sha256": "…", "mode": 420, "size": 0 }
+  ]
+}</code></pre></div>
+<p>File entries carry <code>path</code> and <code>status</code> always, plus <code>from</code> for renames, and <code>sha256</code>, <code>mode</code>, and <code>size</code> for regular files or <code>linkTarget</code> for symlinks. See <a href="https://github.com/vardhan23v/AgentResilience/blob/main/docs/checkpoint-format.md" target="_blank" rel="noopener">docs/checkpoint-format.md</a> for the exact format.</p>
+</section>
+
+<section id="journal">
+<h2>Journal format</h2>
+<p>The journal (<code>journal.jsonl</code>) is append-only JSONL and is the authoritative record of everything that happened. Every append is a single write followed by an fsync <strong>before</strong> the call returns — this is the intent-before-execute contract: the record of intent is durable before the action it describes is attempted.</p>
+<p>Each record carries:</p>
+<div class="table-wrap"><table class="table">
+<thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>seq</code></td><td>Position of the record in the chain.</td></tr>
+<tr><td><code>opId</code></td><td>Identifier of the operation this record belongs to.</td></tr>
+<tr><td><code>taskId</code>, <code>sessionId</code></td><td>The task and session that produced the record.</td></tr>
+<tr><td><code>kind</code></td><td><code>INTENT</code>, <code>EFFECT</code>, <code>ACK</code>, <code>RESULT</code>, <code>RECONCILE</code>, <code>CHECKPOINT</code>, <code>SESSION_START</code>, <code>SESSION_END</code>, or <code>RECOVERY</code>.</td></tr>
+<tr><td><code>opClass</code></td><td><code>A</code>, <code>B</code>, or <code>C</code> — see Transaction classes.</td></tr>
+<tr><td><code>intent</code></td><td>Description of the intended operation, with secrets redacted.</td></tr>
+<tr><td><code>idempotencyKey</code></td><td>Required for class C operations; used to reconcile safely.</td></tr>
+<tr><td><code>externalId</code> / receipt</td><td>The external system's identifier for the operation, recorded by ACK.</td></tr>
+<tr><td><code>checkpointId</code></td><td>Checkpoint a record refers to, where applicable.</td></tr>
+<tr><td><code>inputDigest</code></td><td>Digest of the operation's input.</td></tr>
+<tr><td><code>ts</code></td><td>Timestamp of the record.</td></tr>
+<tr><td><code>prevHash</code></td><td>Hash of the previous record, forming the chain.</td></tr>
+<tr><td><code>hash</code></td><td><code>sha256</code> of the canonical record.</td></tr>
+</tbody></table></div>
+<p>On load, the full hash chain is verified. Two failure modes are distinguished:</p>
+<ul>
+<li><strong>Torn tail.</strong> If the final line is incomplete (a crash mid-append), it is reported as <code>tornTail</code> and truncated to the last good offset before the next append. A torn record was never committed, so discarding it is safe.</li>
+<li><strong>Corruption elsewhere.</strong> Corruption that is not at the tail throws a <code>JournalCorruptionError</code> — a hard error that names the offending <code>seq</code>.</li>
+</ul>
+<div class="callout callout-warn"><strong>A RECONCILE of “in-doubt” settles nothing</strong><p>Recording <code>--outcome in-doubt</code> acknowledges uncertainty; it does not resolve the operation. The op remains in-doubt until a confirmed or not-executed outcome is established (see <a href="#transactions">Transaction classes</a>).</p></div>
+</section>
+
+<section id="recovery">
+<h2>Recovery state machine</h2>
+<p>Recovery starts with <em>analyze</em>: the journal and the working tree are compared and a verdict is produced — <code>consistent</code>, <code>drifted</code>, <code>in-doubt</code>, or <code>corrupt</code> — with precedence <code>corrupt</code> &gt; <code>in-doubt</code> &gt; <code>drifted</code>.</p>
+<p>Pending operations are INTENT records with no matching RESULT or RECONCILE. A class C operation with no ACK is in-doubt by definition: it may have executed externally, and AgentResilience will not guess.</p>
+<p>Two restore paths exist:</p>
+<ul>
+<li><strong><code>restoreToWorktree</code></strong> (the default, <code>--into DIR</code>): creates a detached git worktree at the checkpoint's HEAD, then applies the manifest — deleted paths are removed, files are written atomically from their blobs with their recorded mode, symlinks are recreated after target validation — and finally verifies every restored hash. Your original worktree is untouched.</li>
+<li><strong><code>restoreInPlace</code></strong> (<code>--in-place --force</code>): requires explicit authorization, holds a recovery lock, takes a quarantine backup of the current tree first, and runs preflight checks before overwriting anything.</li>
+</ul>
+<div class="codeblock"><button class="copy-btn" type="button" data-copy-target="#code-recovery-report">Copy</button><pre><code class="language-json" id="code-recovery-report">{
+  "stateRestored": true,
+  "taskComplete": "unknown",
+  "inDoubtOps": []
+}</code></pre></div>
+<p><code>taskComplete</code> is one of <code>unknown</code>, <code>verified</code>, or <code>failed</code> — it is <code>verified</code> only when blob hashes match and, if one was requested, the verification command passes.</p>
+<div class="callout callout-warn"><strong>Restoration is not task completion</strong><p>Restoring a checkpoint proves the files match what was captured. It does not prove the agent's task was finished — the agent may have died before doing the remaining work. That is exactly why <code>taskComplete</code> defaults to <code>unknown</code>.</p></div>
+<p>See <a href="https://github.com/vardhan23v/AgentResilience/blob/main/docs/recovery-protocol.md" target="_blank" rel="noopener">docs/recovery-protocol.md</a> for the full protocol.</p>
+</section>
+
+<section id="transactions">
+<h2>Transaction classes</h2>
+<p>Not all agent actions fail the same way. AgentResilience classifies each operation so recovery knows what it can safely assume:</p>
+<div class="table-wrap"><table class="table">
+<thead><tr><th>Class</th><th>Examples</th><th>Recovery assumption</th></tr></thead>
+<tbody>
+<tr><td><code>A</code></td><td>File edits, builds</td><td>Local and re-derivable; the checkpoint tells the whole story.</td></tr>
+<tr><td><code>B</code></td><td>Staged changes, configuration changes</td><td>Local but stateful; captured by checkpoints and the journal.</td></tr>
+<tr><td><code>C</code></td><td>Database writes, <code>git push</code>, publishing, deploys, API calls</td><td>External and possibly irreversible. A class C op with no ACK is in-doubt.</td></tr>
+</tbody></table></div>
+<p>The protocol for every operation:</p>
+<div class="codeblock"><button class="copy-btn" type="button" data-copy-target="#code-transaction-protocol">Copy</button><pre><code class="language-text" id="code-transaction-protocol">INTENT  appended and fsynced before anything executes
+execute the operation
+ACK     external receipt recorded (--external-id), if any
+RESULT  operation outcome recorded
+
+If RESULT/ACK is missing for a class C op:
+  the op is IN_DOUBT — reconcile against the external system
+  using the idempotency key, then assert the outcome
+  (op reconcile --outcome confirmed|not-executed|in-doubt)</code></pre></div>
+<div class="callout callout-danger"><strong>Blind retry is forbidden</strong><p>If a class C operation is in-doubt, re-running it may duplicate an external effect (a second charge, a second deploy). AgentResilience has no retry code path for this reason: check the external system, then reconcile with an asserted outcome.</p></div>
+</section>
+
+<section id="worktrees">
+<h2>Git worktrees</h2>
+<p>The safe recovery path (<code>recover --checkpoint &lt;id&gt; --into DIR</code>) restores into a separate directory you choose, using <code>git worktree add --detach</code> at the checkpoint's recorded HEAD. The manifest is then applied on top and every restored file is hash-verified.</p>
+<div class="codeblock"><button class="copy-btn" type="button" data-copy-target="#code-worktree">Copy</button><pre><code class="language-bash" id="code-worktree">ares recover --checkpoint &lt;id&gt; --into ../restored</code></pre></div>
+<p>The target directory must be empty — recovery refuses a non-empty target rather than risk merging into a tree it does not own. Your original worktree is never modified by a worktree restore; discard the restored worktree when you are done with it.</p>
+</section>
+
+<section id="security">
+<h2>Security</h2>
+<p>Checkpoint paths and journal data are treated as untrusted input — a crafted manifest or journal must not be able to write outside the repository:</p>
+<ul>
+<li><code>assertSafeRelPath</code> rejects absolute paths and any path containing <code>..</code>.</li>
+<li><code>assertInsideRepo</code> walks symlinks to confirm a target is still inside the repo; symlinked ancestors are skipped during capture, and symlink targets are validated on restore.</li>
+<li><code>atomicWriteFile</code> writes to a temp file, fsyncs, renames, and fsyncs the directory — a crash cannot leave a half-written file in place.</li>
+<li>Modes are masked with <code>0o777</code>: setuid/setgid bits are never restored.</li>
+<li>Secrets are redacted from journal intents: values under keys matching token / secret / password / api-key / credential (and similar), and secret-looking values in intent text.</li>
+<li>A recovery lockfile guards in-place recovery: a live holder refuses concurrent recovery; a stale lock from a dead holder is reclaimed.</li>
+<li>Duplicate paths in a manifest are rejected, guarding against manifest poisoning.</li>
+<li><code>.agentresilience/</code> itself is excluded from capture and drift detection.</li>
+</ul>
+<div class="callout callout-danger"><strong>AgentResilience is not a sandbox</strong><p>It protects your work from agent failures; it does not confine code. A malicious repository's code still runs with your privileges. See the <a href="https://github.com/vardhan23v/AgentResilience/blob/main/SECURITY.md" target="_blank" rel="noopener">security policy</a> for scope and reporting.</p></div>
+</section>
+
+<section id="limitations">
+<h2>Limitations</h2>
+<p>Stated plainly, so you can plan around them:</p>
+<ul>
+<li><strong>Ignored files are not captured.</strong> Gitignored files are excluded unless they are tracked and changed — checkpoints cover the <code>git status</code> delta, not the whole tree.</li>
+<li><strong>No full-tree scan.</strong> Drift detection compares <code>git status</code> against the manifest; detection of entirely new files is limited to what git status reports.</li>
+<li><strong>Single-machine, single-user trust model.</strong> The store assumes one developer on one machine; there is no sharing or sync protocol.</li>
+<li><strong>Windows is untested</strong> in v0.1.0.</li>
+<li><strong>No npm publication yet.</strong> v0.1.0 is installed from source — see <a href="install.html">Install</a>.</li>
+<li><strong>Integrations are not live-verified.</strong> See <a href="integrations.html">Integrations</a> for what is planned versus proven.</li>
+<li><strong>Capture is a point-in-time snapshot.</strong> A file changing <em>during</em> capture may produce a torn entry; the stored hash will mismatch at verify time, which surfaces the problem rather than hiding it.</li>
+<li><strong>Clock skew affects lock staleness heuristics.</strong> A badly skewed clock can make a live lock look stale or vice versa.</li>
+</ul>
+</section>
+
+<section id="troubleshooting">
+<h2>Troubleshooting</h2>
+<div class="table-wrap"><table class="table">
+<thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td>Corrupt journal (<code>status</code> exits 2)</td><td>Run <code>ares journal verify</code> to get the offending <code>seq</code>. Restore from a checkpoint into a <strong>new</strong> worktree. Never edit <code>journal.jsonl</code> by hand — that destroys the evidence the hash chain is meant to protect.</td></tr>
+<tr><td>Torn tail</td><td>Harmless: the incomplete final record is auto-truncated on the next append. Run <code>ares journal verify</code> to confirm the chain is intact up to the last good record.</td></tr>
+<tr><td>In-doubt operation</td><td>Check the external system (using the operation's idempotency key / external ID), then run <code>ares op reconcile --outcome confirmed|not-executed</code>. Never re-run the operation blindly.</td></tr>
+<tr><td>Drifted verdict</td><td>Review the drift list in <code>ares status</code> output before any in-place restore — drift is work that exists only in the current tree and would be overwritten.</td></tr>
+<tr><td>Lock held</td><td>Another recovery may be running, or a previous one died holding the lock. Check the pid recorded in <code>.agentresilience/recovery.lock</code>: only reuse/reclaim the lock when that holder is dead.</td></tr>
+<tr><td>Checkpoint not found</td><td>List what exists with <code>ares checkpoints list</code> and use an exact checkpoint id.</td></tr>
+</tbody></table></div>
+<p>Still stuck? Open an issue with the <code>journal verify</code> and <code>status</code> output (no secrets — intents are redacted, but review before sharing): <a href="https://github.com/vardhan23v/AgentResilience/issues" target="_blank" rel="noopener">github.com/vardhan23v/AgentResilience/issues</a>.</p>
+</section>
+
+</div></div></div></main>
+<footer class="site-footer"><div class="wrap">
+<div class="footer-grid">
+<div><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">AR</span>AgentResilience</a><p>Local-first recovery infrastructure for AI coding agents. Your agent can fail. Your work shouldn't.</p></div>
+<div><h3>Product</h3><ul><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick Start</a></li><li><a href="releases.html">Releases</a></li></ul></div>
+<div><h3>Documentation</h3><ul><li><a href="docs.html">Documentation</a></li><li><a href="integrations.html">Integrations</a></li></ul></div>
+<div><h3>Project</h3><ul><li><a href="https://github.com/vardhan23v/AgentResilience" target="_blank" rel="noopener">GitHub repository</a></li><li><a href="https://github.com/vardhan23v/AgentResilience/issues" target="_blank" rel="noopener">Issues</a></li><li><a href="https://github.com/vardhan23v/AgentResilience/blob/main/SECURITY.md" target="_blank" rel="noopener">Security policy</a></li><li><a href="https://github.com/vardhan23v/AgentResilience/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></li></ul></div>
+</div>
+<div class="footer-base"><span>© <span data-year>2026</span> AgentResilience contributors. MIT licensed.</span><span>Local-first · No telemetry · No API keys for core features</span></div>
+</div></footer>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

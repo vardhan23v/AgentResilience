@@ -3,3 +3,4 @@ dist/
 .agentresilience/
 *.tgz
 .DS_Store
+.opencode/skills/

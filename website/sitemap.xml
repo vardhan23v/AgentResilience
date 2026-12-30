@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Canonical host is PLANNED (no custom domain configured yet) — see DESIGN.md. Update on domain assignment. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://agentresilience.dev/</loc></url>
+  <url><loc>https://agentresilience.dev/install.html</loc></url>
+  <url><loc>https://agentresilience.dev/quickstart.html</loc></url>
+  <url><loc>https://agentresilience.dev/docs.html</loc></url>
+  <url><loc>https://agentresilience.dev/integrations.html</loc></url>
+  <url><loc>https://agentresilience.dev/releases.html</loc></url>
+  <url><loc>https://agentresilience.dev/community.html</loc></url>
+</urlset>

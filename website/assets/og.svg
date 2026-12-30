@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0c0e11"/>
+  <rect x="80" y="90" width="1040" height="450" rx="16" fill="#12151a" stroke="#262c35"/>
+  <rect x="80" y="90" width="1040" height="64" rx="16" fill="#171b21"/>
+  <circle cx="125" cy="122" r="9" fill="#262c35"/><circle cx="158" cy="122" r="9" fill="#262c35"/><circle cx="191" cy="122" r="9" fill="#262c35"/>
+  <text x="230" y="130" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="24" fill="#a3adb8">ares — crash recovery for AI coding agents</text>
+  <text x="130" y="270" font-family="system-ui, sans-serif" font-size="64" font-weight="700" fill="#e9ebee">Your agent can fail.</text>
+  <text x="130" y="350" font-family="system-ui, sans-serif" font-size="64" font-weight="700" fill="#4cc2ff">Your work shouldn't.</text>
+  <text x="130" y="430" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="28" fill="#a3adb8">$ ares status   →   verdict: in-doubt (class C) · drift: 1 file</text>
+  <text x="130" y="480" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="28" fill="#3fb68b">$ ares recover --into ../restored   →   stateRestored: true · verified: true</text>
+</svg>

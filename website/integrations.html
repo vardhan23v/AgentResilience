@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integrations — AgentResilience</title>
+<meta name="description" content="How AgentResilience adapters translate real host events into journal records — and what is Supported, Experimental, or Fallback only.">
+<link rel="canonical" href="https://agentresilience.dev/integrations.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Integrations — AgentResilience">
+<meta property="og:description" content="Provider-independent adapters that only translate real host events into journal records. Honest support matrix: Supported, Experimental, Fallback only.">
+<meta property="og:url" content="https://agentresilience.dev/integrations.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Integrations — AgentResilience">
+<meta name="twitter:description" content="Provider-independent adapters that only translate real host events into journal records. Honest support matrix: Supported, Experimental, Fallback only.">
+<meta name="theme-color" content="#0c0e11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2312151a'/%3E%3Ctext x='32' y='42' font-family='monospace' font-size='24' font-weight='bold' fill='%234cc2ff' text-anchor='middle'%3EAR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap header-inner">
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">AR</span>AgentResilience</a>
+<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+<nav class="nav-links" id="site-nav" aria-label="Primary">
+<a href="install.html">Install</a><a href="quickstart.html">Quick Start</a><a href="docs.html">Docs</a><a href="integrations.html" aria-current="page">Integrations</a><a href="releases.html">Releases</a><a href="community.html">Community</a>
+</nav>
+<div class="header-actions"><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience" target="_blank" rel="noopener">GitHub</a><button class="theme-toggle" type="button" aria-label="Switch to light theme">Light</button></div>
+</div></header>
+<main id="main">
+<div class="wrap">
+<div class="page-head">
+<h1>Agent integrations</h1>
+<p class="lede">Adapters translate real host events into journal records — nothing more. Where a host has no proven event surface, the status says so plainly.</p>
+</div>
+<div class="stack">
+<section class="panel" aria-labelledby="adapters-title">
+<div class="panel-head"><h2 id="adapters-title">How adapters work</h2></div>
+<p>AgentResilience is provider-independent: a small journal API sits in the middle, and each host adapter only translates events that the host actually emitted into journal records. An adapter never fabricates an event, an acknowledgement, or a result. If the host did not say it happened, the journal does not say it either.</p>
+<p>That rule is also why the manual CLI fallback always works. <code>ares checkpoint</code> does not depend on any host integration — it snapshots your working tree and journals the checkpoint, so manual checkpointing works with any agent today, integrated or not. See <a href="quickstart.html">Quick Start</a>.</p>
+<p>Adapter sources live in the repository under <a href="https://github.com/vardhan23v/AgentResilience/tree/main/integrations" target="_blank" rel="noopener">integrations/</a> — one folder per host.</p>
+</section>
+<section aria-labelledby="matrix-title">
+<h2 id="matrix-title">Support matrix</h2>
+<div class="table-wrap">
+<table class="table">
+<thead>
+<tr><th scope="col">Agent</th><th scope="col">Surface</th><th scope="col">Status</th><th scope="col">Notes</th></tr>
+</thead>
+<tbody>
+<tr>
+<td>Generic adapter</td>
+<td>Journal API (library)</td>
+<td><span class="badge badge-ok">Supported</span></td>
+<td>sessionStart → SESSION_START, beforeTool → INTENT, afterTool → ACK (only with a real externalId) or RESULT; <code>poll()</code> is honestly unsupported.</td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td><code>settings.json</code> hooks (SessionStart / PreToolUse / PostToolUse / Stop)</td>
+<td><span class="badge badge-exp">Experimental</span></td>
+<td>Mapping implemented and unit-shaped, not live-tested. Bash is classified B or C on push/deploy keywords (a heuristic with documented limits); read-only tools are skipped.</td>
+</tr>
+<tr>
+<td>OpenCode</td>
+<td>Plugin events <code>tool.execute.before</code> / <code>tool.execute.after</code></td>
+<td><span class="badge badge-exp">Experimental</span></td>
+<td>Payload field names are unconfirmed live. Bash stays class B — no external-effect detection is fabricated.</td>
+</tr>
+<tr>
+<td>Codex</td>
+<td><code>notify</code> / hook payloads</td>
+<td><span class="badge badge-exp">Experimental — partial</span></td>
+<td><code>agent-turn-complete</code> journals nothing.</td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td>No stable public hook API</td>
+<td><span class="badge badge-fallback">Fallback only</span></td>
+<td>Stub returns <code>supported: false</code>. Use manual CLI checkpointing.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section aria-labelledby="agents-title">
+<h2 id="agents-title">Per-agent adapters</h2>
+<div class="stack">
+<article class="panel">
+<div class="panel-head"><h3>Generic adapter</h3><span class="badge badge-ok">Supported</span></div>
+<dl class="kv">
+<dt>In the repository</dt>
+<dd><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/generic/adapter.ts" target="_blank" rel="noopener"><code>integrations/generic/adapter.ts</code></a> — the provider-independent contract every host adapter maps onto: <code>sessionStart</code>, <code>beforeTool</code>, <code>afterTool</code>.</dd>
+<dt>Live test must prove</dt>
+<dd><ul>
+<li>A host harness driving sessionStart / beforeTool / afterTool produces matching journal records.</li>
+<li>afterTool without a real externalId journals a RESULT, never an ACK.</li>
+<li><code>poll()</code> reports unsupported instead of inventing state.</li>
+</ul></dd>
+<dt>Honest limits</dt>
+<dd>Library only — it ships no host wiring. <code>poll()</code> is unsupported by design, because there is no real host event to translate.</dd>
+</dl>
+</article>
+<article class="panel">
+<div class="panel-head"><h3>Claude Code</h3><span class="badge badge-exp">Experimental</span></div>
+<dl class="kv">
+<dt>In the repository</dt>
+<dd><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/claude-code/adapter.ts" target="_blank" rel="noopener"><code>integrations/claude-code/adapter.ts</code></a> — maps <code>settings.json</code> hooks (SessionStart, PreToolUse, PostToolUse, Stop) onto the generic contract.</dd>
+<dt>Live test must prove</dt>
+<dd><ul>
+<li>Hook payload field names against a real Claude Code install.</li>
+<li>Each real event is journaled exactly once, with no duplicates on hook retries.</li>
+<li>Stop-hook behaviour on a clean exit versus a killed process.</li>
+</ul></dd>
+<dt>Honest limits</dt>
+<dd>Not live-tested yet. Bash commands are classified B or C by push/deploy keyword matching — a documented heuristic that can misclassify. Read-only tools are skipped, so they produce no journal records.</dd>
+</dl>
+</article>
+<article class="panel">
+<div class="panel-head"><h3>OpenCode</h3><span class="badge badge-exp">Experimental</span></div>
+<dl class="kv">
+<dt>In the repository</dt>
+<dd><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/opencode/adapter.ts" target="_blank" rel="noopener"><code>integrations/opencode/adapter.ts</code></a> — maps the OpenCode plugin events <code>tool.execute.before</code> and <code>tool.execute.after</code> onto the generic contract.</dd>
+<dt>Live test must prove</dt>
+<dd><ul>
+<li>The emitted event names and payload field names match what the adapter reads.</li>
+<li>A stable session id can be extracted from real plugin payloads.</li>
+<li>Bash operations journal as class B with no fabricated external detection.</li>
+</ul></dd>
+<dt>Honest limits</dt>
+<dd>Field names are unconfirmed against a live OpenCode build. Because no reliable external-effect signal exists yet, Bash stays class B rather than guessing at class C.</dd>
+</dl>
+</article>
+<article class="panel">
+<div class="panel-head"><h3>Codex</h3><span class="badge badge-exp">Experimental — partial</span></div>
+<dl class="kv">
+<dt>In the repository</dt>
+<dd><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/codex/adapter.ts" target="_blank" rel="noopener"><code>integrations/codex/adapter.ts</code></a> — maps Codex <code>notify</code> / hook payloads onto the generic contract where payloads exist.</dd>
+<dt>Live test must prove</dt>
+<dd><ul>
+<li>Which payloads a current Codex build actually emits, version to version.</li>
+<li>Session and task identifiers are stable across a run.</li>
+</ul></dd>
+<dt>Honest limits</dt>
+<dd>Partial by design: <code>agent-turn-complete</code> journals nothing. A finished turn is not evidence that an external effect completed, so it is never recorded as one.</dd>
+</dl>
+</article>
+<article class="panel">
+<div class="panel-head"><h3>Cursor</h3><span class="badge badge-fallback">Fallback only</span></div>
+<dl class="kv">
+<dt>In the repository</dt>
+<dd><a href="https://github.com/vardhan23v/AgentResilience/blob/main/integrations/cursor/adapter.ts" target="_blank" rel="noopener"><code>integrations/cursor/adapter.ts</code></a> — a stub that returns <code>supported: false</code>.</dd>
+<dt>Live test must prove</dt>
+<dd><ul>
+<li>Nothing yet — there is no adapter behaviour to verify until Cursor exposes a stable public hook API.</li>
+</ul></dd>
+<dt>Honest limits</dt>
+<dd>No automatic journaling. Use manual CLI checkpointing (<code>ares checkpoint</code>), which works with Cursor today.</dd>
+</dl>
+</article>
+</div>
+</section>
+<section class="panel" aria-labelledby="wire-title">
+<div class="panel-head"><h2 id="wire-title">Wire your own agent in 5 steps</h2></div>
+<ol class="steps">
+<li><strong>Create or find session ids.</strong> Run <code>ares init</code> and keep the returned task/session ids; reuse the host session id when the host provides a stable one. Every record you write hangs off these ids.</li>
+<li><strong>Map the session-start event.</strong> When the host signals a session start, journal a SESSION_START record. Only journal it when the host actually emitted the event.</li>
+<li><strong>Map before-tool to op begin.</strong> Before a tool runs, journal an INTENT and classify the operation by its effect — class C for anything with an external side effect.</li>
+<li><strong>Map after-tool to ack or result.</strong> Journal an ACK only when the host returns a real external id; otherwise journal a plain RESULT. Never invent an acknowledgement.</li>
+<li><strong>Recover from the journal.</strong> After a crash, run <code>ares status</code> to see what is in doubt, then <code>ares recover</code> — see <a href="quickstart.html">Quick Start</a> for the full flow.</li>
+</ol>
+</section>
+<div class="callout callout-warn">
+<strong>No compatibility is claimed without live tests.</strong>
+<p>The support matrix above is the claim. “Experimental” means the mapping is implemented but has not been proven against a live host build, and “Fallback only” means manual CLI checkpointing is the supported path.</p>
+</div>
+</div>
+</div>
+</main>
+<footer class="site-footer"><div class="wrap">
+<div class="footer-grid">
+<div><a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">AR</span>AgentResilience</a><p>Local-first recovery infrastructure for AI coding agents. Your agent can fail. Your work shouldn't.</p></div>
+<div><h3>Product</h3><ul><li><a href="install.html">Install</a></li><li><a href="quickstart.html">Quick Start</a></li><li><a href="releases.html">Releases</a></li></ul></div>
+<div><h3>Documentation</h3><ul><li><a href="docs.html">Documentation</a></li><li><a href="integrations.html">Integrations</a></li></ul></div>
+<div><h3>Project</h3><ul><li><a href="https://github.com/vardhan23v/AgentResilience" target="_blank" rel="noopener">GitHub repository</a></li><li><a href="https://github.com/vardhan23v/AgentResilience/issues" target="_blank" rel="noopener">Issues</a></li><li><a href="https://github.com/vardhan23v/AgentResilience/blob/main/SECURITY.md" target="_blank" rel="noopener">Security policy</a></li><li><a href="https://github.com/vardhan23v/AgentResilience/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></li></ul></div>
+</div>
+<div class="footer-base"><span>© <span data-year>2026</span> AgentResilience contributors. MIT licensed.</span><span>Local-first · No telemetry · No API keys for core features</span></div>
+</div></footer>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

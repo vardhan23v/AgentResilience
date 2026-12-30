@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Canonical base is planned (no custom domain configured yet) — see DESIGN.md.
+Sitemap: https://agentresilience.dev/sitemap.xml
