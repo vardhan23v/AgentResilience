@@ -32,13 +32,13 @@
 <div class="wrap">
 
 <div class="page-head">
-<p class="sec-index">QUICK START — SEVEN STEPS</p>
 <h1>Quick start</h1>
 <p class="lede">From install to a verified recovery in seven steps, using the real CLI.</p>
 </div>
 
 <section class="section" aria-labelledby="steps-heading">
-<div class="section-head"><p class="sec-index">01 — Seven steps</p><h2 id="steps-heading">Seven steps to a verified recovery</h2><p>Output lines below are condensed from real CLI output and shown as comments. Commands assume the sibling layout from the <a href="install.html">install page</a>: the AgentResilience clone and your project sit side by side.</p></div>
+<h2 id="steps-heading">Seven steps to a verified recovery</h2>
+<p>Output lines below are condensed from real CLI output and shown as comments. Commands assume the sibling layout from the <a href="install.html">install page</a>: the AgentResilience clone and your project sit side by side.</p>
 
 <ol class="steps">
 
@@ -131,18 +131,25 @@ node ../AgentResilience/dist/cli.js checkpoint --note "auth refactor, tests pend
 </section>
 
 <section class="section" aria-labelledby="what-happened-heading">
-<div class="section-head"><p class="sec-index">02 — What just happened</p><h2 id="what-happened-heading">What just happened</h2></div>
-<div class="rows">
-<div class="row"><h3>Init (step 2)</h3><p><code>init</code> created the <code>.agentresilience/</code> store: an append-only journal (<code>journal.jsonl</code>), <code>session.json</code> holding the task and session IDs, and a SQLite index. Everything after this is recorded against that session.</p></div>
-<div class="row"><h3>Checkpoint (step 3)</h3><p>The checkpoint recorded the state of your git-visible files — content hashes and status — under a checkpoint ID, and appended it to the journal. That record is the known-good point recovery can return to.</p></div>
-<div class="row"><h3>Drift (steps 4–5)</h3><p>The later edit changed <code>notes.txt</code> after the checkpoint, so <code>status</code> compares the working tree with the checkpoint and reports <code>drifted</code> with the path and kind of change. Nothing is overwritten yet.</p></div>
-<div class="row"><h3>Restore (step 6)</h3><p><code>recover</code> built a fresh worktree at the checkpointed state and left your current checkout alone. <code>stateRestored: true</code> reports the files were restored; <code>taskComplete: "unknown"</code> reports that completion of the agent's task cannot be inferred.</p></div>
-<div class="row"><h3>Verify (step 7)</h3><p><code>verify</code> re-hashed the restored files and compared them with the checkpoint hashes. <code>ok: true</code> means every file matches — the restored copy is exactly the checkpointed state.</p></div>
+<div class="panel">
+<div class="panel-head"><h2 id="what-happened-heading">What just happened</h2></div>
+<dl class="kv">
+<dt>Init (step 2)</dt>
+<dd><code>init</code> created the <code>.agentresilience/</code> store: an append-only journal (<code>journal.jsonl</code>), <code>session.json</code> holding the task and session IDs, and a SQLite index. Everything after this is recorded against that session.</dd>
+<dt>Checkpoint (step 3)</dt>
+<dd>The checkpoint recorded the state of your git-visible files — content hashes and status — under a checkpoint ID, and appended it to the journal. That record is the known-good point recovery can return to.</dd>
+<dt>Drift (steps 4–5)</dt>
+<dd>The later edit changed <code>notes.txt</code> after the checkpoint, so <code>status</code> compares the working tree with the checkpoint and reports <code>drifted</code> with the path and kind of change. Nothing is overwritten yet.</dd>
+<dt>Restore (step 6)</dt>
+<dd><code>recover</code> built a fresh worktree at the checkpointed state and left your current checkout alone. <code>stateRestored: true</code> reports the files were restored; <code>taskComplete: "unknown"</code> reports that completion of the agent's task cannot be inferred.</dd>
+<dt>Verify (step 7)</dt>
+<dd><code>verify</code> re-hashed the restored files and compared them with the checkpoint hashes. <code>ok: true</code> means every file matches — the restored copy is exactly the checkpointed state.</dd>
+</dl>
 </div>
 </section>
 
 <section class="section" aria-labelledby="next-steps-heading">
-<div class="section-head"><p class="sec-index">03 — Next steps</p><h2 id="next-steps-heading">Next steps</h2></div>
+<h2 id="next-steps-heading">Next steps</h2>
 <p>The <a href="docs.html">documentation</a> covers the journal format, checkpoint semantics, <code>--in-place</code> recovery and quarantine, and corrupt-journal handling. The <a href="integrations.html">integrations page</a> shows how to wire AgentResilience into the agent harnesses you already use.</p>
 <p><a class="btn btn-primary" href="docs.html">Read the documentation</a> <a class="btn btn-ghost" href="integrations.html">Integrations</a></p>
 </section>

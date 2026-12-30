@@ -30,42 +30,28 @@
 <main id="main">
 <div class="wrap">
 <div class="page-head">
-<p class="sec-index">Community — Project</p>
 <h1>Community</h1>
 <p class="lede">The project lives on GitHub — code, issues, and security reporting included. Here is where everything is, and how to report a problem without leaking your journal.</p>
 </div>
 <div class="stack">
-<section aria-labelledby="resources-title">
-<h2 id="resources-title">Resources</h2>
-<div class="rows">
-<div class="row">
-<h3 id="repo-title">Repository</h3>
-<div>
+<section class="panel" aria-labelledby="repo-title">
+<div class="panel-head"><h2 id="repo-title">Repository</h2><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience" target="_blank" rel="noopener">Open repository</a></div>
 <p>Source, tests, integrations, and documentation for AgentResilience all live in one repository. Start with the README for the design contract and the quickstart.</p>
-<p><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience" target="_blank" rel="noopener">Open repository</a></p>
-</div>
-</div>
-<div class="row">
-<h3 id="issues-title">Issues</h3>
-<div>
+</section>
+<section class="panel" aria-labelledby="issues-title">
+<div class="panel-head"><h2 id="issues-title">Issues</h2><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience/issues" target="_blank" rel="noopener">Open an issue</a></div>
 <p>For a bug report, include the JSON output of <code>ares status</code>, your operating system, and your Node.js version. Those three things usually reproduce the state we need to reason about.</p>
-<p><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience/issues" target="_blank" rel="noopener">Open an issue</a></p>
 <div class="callout callout-danger">
 <strong>Never paste journal contents or secrets.</strong>
 <p>Your journal can contain file paths, command text, and other local detail. Redaction helpers exist, but review everything before you post — when in doubt, describes the records instead of pasting them.</p>
 </div>
-</div>
-</div>
-<div class="row">
-<h3 id="security-title">Security reporting</h3>
-<div>
+</section>
+<section class="panel" aria-labelledby="security-title">
+<div class="panel-head"><h2 id="security-title">Security reporting</h2><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience/blob/main/SECURITY.md" target="_blank" rel="noopener">Security policy</a></div>
 <p>Please follow the private disclosure instructions in <a href="https://github.com/vardhan23v/AgentResilience/blob/main/SECURITY.md" target="_blank" rel="noopener">SECURITY.md</a>. Do not open a public issue for a vulnerability — the policy explains how to report one privately.</p>
-<p><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience/blob/main/SECURITY.md" target="_blank" rel="noopener">Security policy</a></p>
-</div>
-</div>
-<div class="row">
-<h3 id="contrib-title">Contributions</h3>
-<div>
+</section>
+<section class="panel" aria-labelledby="contrib-title">
+<div class="panel-head"><h2 id="contrib-title">Contributions</h2><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing guide</a></div>
 <p>Read <a href="https://github.com/vardhan23v/AgentResilience/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">CONTRIBUTING.md</a> before opening a pull request. The short version of its rules:</p>
 <ul>
 <li>No new runtime dependencies without explicit justification.</li>
@@ -73,24 +59,14 @@
 <li>Never auto-retry a class C operation — an in-doubt external effect stays visible for a human to reconcile.</li>
 <li>Real-fault tests over mocks: kill the process, tear the tail, and prove recovery.</li>
 </ul>
-<p><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contributing guide</a></p>
-</div>
-</div>
-<div class="row">
-<h3 id="discussions-title">Discussions</h3>
-<div>
+</section>
+<section class="panel" aria-labelledby="discussions-title">
+<div class="panel-head"><h2 id="discussions-title">Discussions</h2><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience/discussions" target="_blank" rel="noopener">Discussions</a></div>
 <p>If <a href="https://github.com/vardhan23v/AgentResilience/discussions" target="_blank" rel="noopener">GitHub Discussions</a> are enabled on the repository, use them for design questions and open-ended discussion. If they are not enabled, open an issue instead — same audience, same thread history.</p>
-<p><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience/discussions" target="_blank" rel="noopener">Discussions</a></p>
-</div>
-</div>
-<div class="row">
-<h3 id="license-title">License</h3>
-<div>
+</section>
+<section class="panel" aria-labelledby="license-title">
+<div class="panel-head"><h2 id="license-title">License</h2><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></div>
 <p>AgentResilience is MIT licensed: you may use, copy, modify, and distribute the software, including commercially, provided the copyright and permission notices are included. The software is provided “as is”, without warranty of any kind. The full text is in <a href="https://github.com/vardhan23v/AgentResilience/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>.</p>
-<p><a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></p>
-</div>
-</div>
-</div>
 </section>
 <section class="panel" aria-labelledby="report-title">
 <div class="panel-head"><h2 id="report-title">Reporting a recovery failure</h2></div>

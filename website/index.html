@@ -48,62 +48,18 @@
   <section class="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <h1>Your agent can fail.<br><span class="serif-accent">Your work shouldn't.</span></h1>
-        <p class="lede">Local-first recovery infrastructure for AI coding agents. Checkpoint work, detect drift and restore with confidence.</p>
+        <h1>Your agent can fail. Your work shouldn't.</h1>
+        <p class="lede">AI coding agents edit real files and run real commands, and a session can end at any moment — a killed process, a closed terminal, a restart. AgentResilience records intent in a durable journal and checkpoints the working tree, so you can verify what was saved and restore it instead of starting over.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="install.html">Install AgentResilience</a>
           <a class="btn btn-ghost" href="https://github.com/vardhan23v/AgentResilience" target="_blank" rel="noopener">View on GitHub</a>
         </div>
-        <p class="hero-note">v0.1.0 · Node ≥ 22.5 · MIT · macOS / Linux</p>
-      </div>
-      <div class="hero-side">
-        <p>An agent session is a process editing your live working tree. When it dies — killed, closed, restarted — there is no clean shutdown. AgentResilience records intent before it happens, so recovery starts from evidence, not chat history.</p>
         <ul class="hero-points">
           <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Works offline — no account, no API key</span></li>
           <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Non-destructive by default — restores into a fresh worktree</span></li>
           <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Never blind-retries an uncertain external operation</span></li>
           <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hash-verified recovery reports</span></li>
         </ul>
-      </div>
-    </div>
-    <div class="wrap">
-      <div class="timeline">
-        <div class="tl-head">
-          <p class="tl-title">Recovery, stage by stage</p>
-          <div class="tl-controls">
-            <button class="tl-btn tl-prev" type="button">Back</button>
-            <button class="tl-btn tl-play" type="button">Play</button>
-            <button class="tl-btn tl-next" type="button">Next stage</button>
-          </div>
-        </div>
-        <div class="tl-rail" role="group" aria-label="Recovery stages">
-          <span class="tl-fill" aria-hidden="true"></span>
-          <button class="tl-stage" type="button" data-stage="0"><span class="tl-dot" aria-hidden="true"></span><span class="tl-name">Agent session</span><span class="tl-sub">intent journalled, then executed</span></button>
-          <button class="tl-stage" type="button" data-stage="1"><span class="tl-dot" aria-hidden="true"></span><span class="tl-name">Checkpoint</span><span class="tl-sub">tree snapshotted by hash</span></button>
-          <button class="tl-stage is-alert" type="button" data-stage="2"><span class="tl-dot" aria-hidden="true"></span><span class="tl-name">Unexpected failure</span><span class="tl-sub">killed · closed · restarted</span></button>
-          <button class="tl-stage" type="button" data-stage="3"><span class="tl-dot" aria-hidden="true"></span><span class="tl-name">Drift detected</span><span class="tl-sub">tree vs checkpoint vs journal</span></button>
-          <button class="tl-stage" type="button" data-stage="4"><span class="tl-dot" aria-hidden="true"></span><span class="tl-name">Recovery</span><span class="tl-sub">fresh worktree, nothing overwritten</span></button>
-          <button class="tl-stage" type="button" data-stage="5"><span class="tl-dot" aria-hidden="true"></span><span class="tl-name">Verification</span><span class="tl-sub">every file re-hashed</span></button>
-        </div>
-        <div class="tl-detail" aria-live="polite">
-          <div>
-            <p class="tl-detail-title"></p>
-            <p class="tl-detail-text"></p>
-          </div>
-          <div class="codeblock"><pre><code class="tl-detail-code"></code></pre></div>
-        </div>
-        <p class="tl-live" aria-live="polite"></p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 1b. Real CLI terminal -->
-  <section class="section" aria-labelledby="terminal-heading">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="sec-index">The real CLI</p>
-        <h2 id="terminal-heading">A walkthrough, not a mockup</h2>
-        <p>Step through a full failure-and-recovery cycle. Every command is real <code>ares</code> syntax; output is condensed from actual v0.1.0 runs.</p>
       </div>
       <div class="terminal">
         <div class="term-bar"><span class="term-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="term-title">ares — recovery walkthrough</span></div>
@@ -122,32 +78,18 @@
   <section class="section" aria-labelledby="why-fail">
     <div class="wrap">
       <div class="section-head">
-        <p class="sec-index">01 — Why sessions fail</p>
         <h2 id="why-fail">Why agent sessions fail</h2>
         <p>An agent session is a process editing a live working tree. When that process stops, there is no clean shutdown to tidy up after it — files may be half-written, commands may have run without reporting back, and external operations may have completed without anyone knowing. Recovery has to answer two separate questions: what state can be verified, and what still needs a human decision.</p>
       </div>
-      <h3>Failure modes AgentResilience is built for</h3>
-      <div class="rows">
-        <div class="row">
-          <div><h3>Process kill (<code>SIGKILL</code>)</h3></div>
-          <div><p>The agent is terminated without running cleanup or writing a final record.</p></div>
-        </div>
-        <div class="row">
-          <div><h3>Terminal close</h3></div>
-          <div><p>The session ends because its terminal goes away, possibly mid-operation.</p></div>
-        </div>
-        <div class="row">
-          <div><h3>Machine restart</h3></div>
-          <div><p>Power or OS restarts interrupt work in progress.</p></div>
-        </div>
-        <div class="row">
-          <div><h3>Partial writes</h3></div>
-          <div><p>A file write is interrupted, leaving a torn or incomplete file behind.</p></div>
-        </div>
-        <div class="row">
-          <div><h3>Lost external acknowledgements</h3></div>
-          <div><p>An external operation ran, but its acknowledgement was never recorded, so its outcome is unknowable from the journal alone.</p></div>
-        </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Failure modes AgentResilience is built for</h3></div>
+        <ul>
+          <li><strong>Process kill (<code>SIGKILL</code>)</strong> — the agent is terminated without running cleanup or writing a final record.</li>
+          <li><strong>Terminal close</strong> — the session ends because its terminal goes away, possibly mid-operation.</li>
+          <li><strong>Machine restart</strong> — power or OS restarts interrupt work in progress.</li>
+          <li><strong>Partial writes</strong> — a file write is interrupted, leaving a torn or incomplete file behind.</li>
+          <li><strong>Lost external acknowledgements</strong> — an external operation ran, but its acknowledgement was never recorded, so its outcome is unknowable from the journal alone.</li>
+        </ul>
       </div>
     </div>
   </section>
@@ -156,47 +98,40 @@
   <section class="section" aria-labelledby="how-it-works">
     <div class="wrap">
       <div class="section-head">
-        <p class="sec-index">02 — How it works</p>
         <h2 id="how-it-works">How it works</h2>
         <p>Three pieces, in order: record intent before acting, snapshot the working tree, then reconcile and recover from verified state.</p>
       </div>
-      <div class="rows">
-        <div class="row">
-          <div><h3>1 · Journal first</h3></div>
-          <div>
-            <p>Before an operation executes, its intent is appended to a hash-chained journal and <code>fsync</code>ed to disk. If the process dies after that point, the record of what was about to happen survives.</p>
-            <div class="codeblock">
-              <pre><code id="home-cmd-1">ares init
+      <div class="stack">
+        <article class="panel">
+          <div class="panel-head"><h3>1 · Journal first</h3></div>
+          <p>Before an operation executes, its intent is appended to a hash-chained journal and <code>fsync</code>ed to disk. If the process dies after that point, the record of what was about to happen survives.</p>
+          <div class="codeblock">
+            <pre><code id="home-cmd-1">ares init
 ares op begin
 ares op ack
 ares op complete</code></pre>
-              <button class="copy-btn" type="button" data-copy-target="#home-cmd-1">Copy</button>
-            </div>
+            <button class="copy-btn" type="button" data-copy-target="#home-cmd-1">Copy</button>
           </div>
-        </div>
-        <div class="row">
-          <div><h3>2 · Checkpoint</h3></div>
-          <div>
-            <p>A checkpoint snapshots the working tree — modified, added, deleted, renamed, and untracked files — into a content-addressed blob store, with lineage from the previous checkpoint via <code>parentId</code>.</p>
-            <div class="codeblock">
-              <pre><code id="home-cmd-2">ares checkpoint --note "auth refactor, tests pending"
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>2 · Checkpoint</h3></div>
+          <p>A checkpoint snapshots the working tree — modified, added, deleted, renamed, and untracked files — into a content-addressed blob store, with lineage from the previous checkpoint via <code>parentId</code>.</p>
+          <div class="codeblock">
+            <pre><code id="home-cmd-2">ares checkpoint --note "auth refactor, tests pending"
 ares checkpoints list</code></pre>
-              <button class="copy-btn" type="button" data-copy-target="#home-cmd-2">Copy</button>
-            </div>
+            <button class="copy-btn" type="button" data-copy-target="#home-cmd-2">Copy</button>
           </div>
-        </div>
-        <div class="row">
-          <div><h3>3 · Consistency check and recovery</h3></div>
-          <div>
-            <p>After an interruption, <code>ares status</code> reports drift and any operations left in doubt. <code>ares recover</code> restores a checkpoint into a fresh worktree by default, and <code>ares verify</code> checks restored files against their checkpoint hashes.</p>
-            <div class="codeblock">
-              <pre><code id="home-cmd-3">ares status
+        </article>
+        <article class="panel">
+          <div class="panel-head"><h3>3 · Consistency check and recovery</h3></div>
+          <p>After an interruption, <code>ares status</code> reports drift and any operations left in doubt. <code>ares recover</code> restores a checkpoint into a fresh worktree by default, and <code>ares verify</code> checks restored files against their checkpoint hashes.</p>
+          <div class="codeblock">
+            <pre><code id="home-cmd-3">ares status
 ares recover --checkpoint &lt;id&gt; --into ../restored
 ares verify --checkpoint &lt;id&gt;</code></pre>
-              <button class="copy-btn" type="button" data-copy-target="#home-cmd-3">Copy</button>
-            </div>
+            <button class="copy-btn" type="button" data-copy-target="#home-cmd-3">Copy</button>
           </div>
-        </div>
+        </article>
       </div>
     </div>
   </section>
@@ -205,7 +140,6 @@ ares verify --checkpoint &lt;id&gt;</code></pre>
   <section class="section" aria-labelledby="journal">
     <div class="wrap">
       <div class="section-head">
-        <p class="sec-index">03 — Durable journal</p>
         <h2 id="journal">A durable, hash-chained journal</h2>
         <p>The journal is the authoritative record. It is append-only JSONL, hash-chained, and written before the operation it describes is executed.</p>
       </div>
@@ -235,7 +169,6 @@ ares verify --checkpoint &lt;id&gt;</code></pre>
   <section class="section" aria-labelledby="checkpoints">
     <div class="wrap">
       <div class="section-head">
-        <p class="sec-index">04 — Checkpoint</p>
         <h2 id="checkpoints">Checkpoint architecture</h2>
         <p>Checkpoints capture the working tree as content-addressed blobs with a manifest per checkpoint, so unchanged files are stored once and reused.</p>
       </div>
@@ -262,7 +195,6 @@ ares verify --checkpoint &lt;id&gt;</code></pre>
   <section class="section" aria-labelledby="transactions">
     <div class="wrap">
       <div class="section-head">
-        <p class="sec-index">05 — Transaction-aware recovery</p>
         <h2 id="transactions">Transaction-aware recovery</h2>
         <p>Not every operation can be undone the same way. AgentResilience classifies operations into three classes and records intent before execution, so recovery knows what was in flight.</p>
       </div>
@@ -302,7 +234,6 @@ ares verify --checkpoint &lt;id&gt;</code></pre>
   <section class="section" aria-labelledby="restored">
     <div class="wrap">
       <div class="section-head">
-        <p class="sec-index">06 — Restored ≠ complete</p>
         <h2 id="restored">Restored is not the same as complete</h2>
         <p>Recovery reports separate facts about state from claims about the task. Restoring files proves the working tree matches a checkpoint — it does not prove the agent finished its job.</p>
       </div>
@@ -321,7 +252,6 @@ ares verify --checkpoint &lt;id&gt;</code></pre>
   <section class="section" aria-labelledby="security">
     <div class="wrap">
       <div class="section-head">
-        <p class="sec-index">07 — Security model</p>
         <h2 id="security">Security &amp; local-first</h2>
         <p>The store lives on your machine, in the project directory, and works offline with no account and no API key for core features. A SQLite index (<code>node:sqlite</code>, WAL mode) speeds up lookups, but it is only an index — the journal is authoritative and the index can be rebuilt from it.</p>
       </div>
@@ -351,7 +281,6 @@ ares verify --checkpoint &lt;id&gt;</code></pre>
   <section class="section" aria-labelledby="quick-install">
     <div class="wrap">
       <div class="section-head">
-        <p class="sec-index">08 — Install</p>
         <h2 id="quick-install">Quick install</h2>
         <p>Requires Node ≥ 22.5 and git. Not yet on npm — install from source:</p>
       </div>
@@ -371,7 +300,6 @@ node dist/cli.js init</code></pre>
   <section class="section" aria-labelledby="integrations">
     <div class="wrap">
       <div class="section-head">
-        <p class="sec-index">09 — Integrations</p>
         <h2 id="integrations">Integrations</h2>
         <p>Support labels are stated plainly. The generic adapter is implemented; agent-specific mappings vary in how thoroughly they have been tested.</p>
       </div>
@@ -397,7 +325,6 @@ node dist/cli.js init</code></pre>
   <section class="section" aria-labelledby="docs-cta">
     <div class="wrap">
       <div class="panel">
-        <p class="sec-index">10 — Documentation</p>
         <h2 id="docs-cta">Read the docs, then try it on a real repo</h2>
         <p>The guide covers the journal format, checkpoint layout, transaction classes, and recovery flows in detail. The quick start walks through a full init → checkpoint → recover cycle.</p>
         <div class="hero-actions">

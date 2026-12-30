@@ -1,101 +1,113 @@
-# AgentResilience — Visual Identity v2: Premium Editorial Engineering
+# AgentResilience Website — Design System
 
-Live base: https://agentresilience.vercel.app · Previous identity (graphite/sky,
-rounded cards) retired. Functionality, routes, CSP, SEO, and every JS hook
-(`.term-*`, tabs, `.copy-btn`, `#release-list`, docs search/sidebar) preserved.
+<!-- Canonical base URL: https://agentresilience.vercel.app (live Vercel deployment).
+     Update every canonical/OG URL if a custom domain is assigned later. -->
 
-## Brand direction
+## Brand principles
 
-Swiss editorial engineering: a printed technical handbook crossed with a
-precision instrument. Ink on warm paper, hairline rules, numbered sections,
-mono annotations, one signal colour used only where action or alarm lives.
-Typography carries the design; decoration is banned (no blobs, no gradients,
-no glow, no glass). Asymmetry over centred templates: headlines left-set on a
-strict grid, diagrams full-bleed, feature lists as ruled rows — never card trios.
+- **Local-first infrastructure, not AI SaaS.** The product runs on the
+  developer's machine, offline, with no API key. The site must feel like
+  serious developer infrastructure (think SQLite / Git documentation):
+  precise, quiet, evidence-led.
+- **One subject dominates.** The hero is a working terminal walkthrough of a
+  real recovery, not a slogan panel. Copy is plain and specific; every
+  technical claim maps to v0.1.0 behaviour documented in the repo.
+- **Never overclaim.** Support labels (Supported / Experimental / Fallback
+  only / Planned) are first-class UI. Simulated terminal output is labelled.
+  No fake install commands, no fake download counts, no emoji icons.
+- **Restraint.** Flat graphite surfaces, hairline borders, one accent.
+  No purple gradients, no glow, no glassmorphism, no animated decoration
+  that doesn't explain state.
 
-Voice: short declarative sentences. JetBrains Mono for anything machine-true
-(commands, hashes, stage names). Playfair italic appears only as an editorial
-accent (hero second line, pull-stats) — never for instructions.
+## Positioning
 
-## Colour system
+Tagline: **"Your agent can fail. Your work shouldn't."**
+Sub: Local-first recovery infrastructure for AI coding agents — durable
+journal, incremental Git checkpoints, transaction-aware recovery.
 
-| Token | Dark (ink) | Light (paper) | Notes |
+## Design tokens (`assets/style.css` `:root`)
+
+Dark is the default (`color-scheme: dark`); light via `[data-theme="light"]`.
+
+| Token | Dark | Light | Use |
 |---|---|---|---|
-| `--bg` | `#101114` | `#F3F0E9` | warm paper in light mode |
-| `--surface` | `#17181d` | `#FBF9F4` | panels |
-| `--surface-2` | `#1E2026` | `#ECE7DB` | raised rows |
-| `--code-bg` | `#0B0B0D` | `#101114` | code/terminal always ink |
-| `--border` | `#2A2C33` | `#D9D2C2` | hairlines |
-| `--text` | `#F3F0E9` | `#101114` | |
-| `--muted` | `#A7ABB3` | `#5C5F66` | ≥4.5:1 both themes |
-| `--accent` | `#FF6338` | `#E8490F` | signal orange: actions, active states, danger-to-act |
-| `--accent-ink` | `#101114` | `#FFFFFF` | text on accent |
-| `--ok` | `#3ECF8E` | `#0B7A43` | verified |
-| `--warn` | `#F5B544` | `#9A6700` | drift/caution |
-| `--danger` | `#FF6B57` | `#C22E1F` | failure/in-doubt |
-| `--graphite` | `#74777F` | `#74777F` | large/decorative only (never body text) |
+| `--bg` | `#0c0e11` | `#f6f7f9` | page background |
+| `--surface` | `#12151a` | `#ffffff` | panels, terminal |
+| `--surface-2` | `#171b21` | `#eef0f3` | raised rows, code |
+| `--border` | `#262c35` | `#d7dce2` | hairlines |
+| `--text` | `#e9ebee` | `#14181d` | primary text (≥7:1 on bg) |
+| `--muted` | `#a3adb8` | `#4b5563` | secondary text (≥4.5:1) |
+| `--accent` | `#4cc2ff` | `#0369a1` | links, focus, primary actions |
+| `--accent-ink` | `#03222e` | `#ffffff` | text on accent fills |
+| `--ok` | `#3fb68b` | `#067647` | verified/ok states |
+| `--warn` | `#e3a008`→`#f0b429` dark text-safe | `#b54708` | drift, caution |
+| `--danger` | `#f2765c` | `#b42318` | in-doubt/corrupt |
+| `--radius` | `10px` | — | panels/buttons (8px small) |
+| `--font-sans` | system-ui stack | — | UI text |
+| `--font-mono` | ui-monospace stack | — | commands, hashes, IDs |
 
-Orange discipline: primary buttons, active tab, focus ring, timeline
-progress, failure node. Everything else neutral. Orange text ≥3:1 used only
-large/bold; body links in light are `--accent` at 4.5:1+ (#E8490F).
+Spacing on a 4px scale (4/8/12/16/24/32/48/64). Container max 72rem,
+docs layout `240px 1fr` collapsing to single column under 900px.
 
-## Typography (self-hosted, `assets/fonts/`, OFL)
+## Typography
 
-- **Archivo** 400–800: display + UI. Hero `clamp(2.9rem, 6.2vw, 5rem)`,
-  weight 800, tracking −0.03em, leading 0.98. H2 `clamp(1.9rem,3.4vw,2.75rem)`
-  700/−0.02em. Body 1.0625rem/1.72, measure ≤68ch in docs.
-- **Playfair Display Italic** 500: `.serif-accent` only — hero line 2,
-  occasional pull line. Never UI.
-- **JetBrains Mono** 400/500/700: `.sec-index` labels (0.75rem, uppercase,
-  tracking .14em), commands, tables' headers, diagram stage names, hashes.
+- Sans for prose/UI; mono only for commands, file paths, hashes, JSON keys.
+- Scale: h1 2.5rem/1.15 → h2 1.75rem → h3 1.25rem → body 1rem/1.65.
+- One h1 per page. No skipped heading levels. Letter-spacing only on the
+  wordmark; no uppercase eyebrow labels, no gradient text.
 
-## Layout grid & spacing
+## Colour rules
 
-12-col mental grid, container 76rem, gutters 1.5rem. 4px spacing scale.
-Sharp corners: `--radius: 4px`, buttons 3px. Sections separated by hairline
-rules with mono index (`01 — WHY SESSIONS FAIL`). Hero is asymmetric
-(7fr copy / 5fr note column); the recovery timeline is full-bleed width in a
-ruled band. Feature content uses `.rows` (border-top list rows), not cards.
+- Semantic tokens only in components; raw hex lives in `:root`.
+- State is never colour-alone: status badges always carry text labels.
+- Accent appears on links, focus rings, primary button, active tab — nowhere else.
 
-Breakpoints: ≤1080 hero stacks · ≤1024 nav collapses (menu button) ·
-≤900 docs sidebar horizontal · ≤760 grids single-column · ≤520 hero type
-2.6rem, timeline vertical. QA at 375/768/1024/1440.
+## Component contracts (class names are the API — do not rename)
 
-## Components (class contract — JS hooks unchanged)
+- Shell: `.site-header`, `.brand`, `.nav-links`, `.nav-toggle`, `.theme-toggle`, `.wrap`, `.site-footer`
+- Hero: `.hero`, `.hero-copy`, `.hero-actions`, `.terminal` (`.term-bar`, `.term-title`, `.term-body`, `.tline.cmd/.out/.ok/.warn/.err`, `.term-controls`, `.term-step-btn`)
+- Buttons/links: `.btn`, `.btn-primary`, `.btn-ghost`; copy: `.copy-btn` with `data-copy-target="<id>"`
+- Code: `.codeblock` wrapping `<pre><code class="language-…">`; inline `<code>`
+- Tabs (ARIA tabs pattern, keyboard arrows): `.tabs`, `.tablist [role="tab"]`, `.tabpanel [role="tabpanel"]`
+- Panels: `.panel`, `.panel-head`; definition rows `.kv` (`dt/dd`); tables `.table`
+- Status: `.badge.badge-ok|badge-exp|badge-fallback|badge-planned` (always with text)
+- Docs: `.docs-layout`, `.sidebar` (nav of guidelines anchors), `.doc-main`, `.doc-search` (input filters sections by text)
+- Steps: `ol.steps`
+- Callouts: `.callout`, `.callout-warn`, `.callout-danger`
+- Grids: `.grid-2`, `.grid-3` — use sparingly; prefer stacked panels over card trios
 
-Shell `.site-header .brand .brand-mark .nav-links .nav-toggle .theme-toggle
-.header-actions .wrap .site-footer .footer-grid .footer-base`; buttons
-`.btn .btn-primary(orange) .btn-ghost`; terminal `.terminal .term-*`;
-timeline `.timeline .tl-rail .tl-stage(.is-active/.is-alert) .tl-detail
-.tl-btn`; code `.codeblock pre .copy-btn`; tabs `.tabs .tablist .tabpanel`;
-badges `.badge-*` (square mono chips, always text); tables `.table-wrap
-.table` (ruled, mono-caps headers, no radius); panels `.panel` (square,
-hairline — sparingly); docs `.docs-layout .sidebar .doc-main .doc-search`;
-callouts `.callout(-warn/-danger)` (full border + tint, no side bar);
-steps `ol.steps` (square numerals); `.sec-index`, `.rows>.row`,
-`.serif-accent`, `.stat-line`.
+## Accessibility rules (WCAG 2.2 AA targets)
 
-## Motion
+- Skip link first in DOM. Landmarks: header/nav/main/footer. One h1/page.
+- Focus visible: 2px accent outline offset 2px (`:focus-visible`), never removed.
+- All controls are real `<button>`/`<a>`; icon-only controls get `aria-label`.
+- Touch targets ≥44px height for nav/buttons/tabs.
+- Tabs implement the WAI-ARIA tabs pattern (arrow keys, `aria-selected`, roving tabindex).
+- Terminal stepper: buttons + `aria-live="polite"` region announcing the current step.
+- `@media (prefers-reduced-motion: reduce)`: no smooth scroll, no transitions; terminal renders final step immediately.
+- Contrast: body text ≥4.5:1 both themes; muted text ≥4.5:1 (verified tokens above).
 
-Purposeful only: timeline stage transitions (rail fill + node state, 220ms),
-terminal line reveal, theme cross-fade 150ms. `prefers-reduced-motion`:
-instant final states, no smooth scroll. Native scroll/keys/touch preserved.
+## Animation principles
 
-## Accessibility
+- Motion only in service of state: terminal line reveal, panel focus, theme
+  cross-fade ≤150ms. No parallax, no scroll-jacking, native scroll kept.
+- Typing effect only in the terminal, disabled under reduced-motion.
 
-WCAG 2.2 AA: skip link, landmarks, one h1, real buttons, aria-labelled
-icon controls, visible focus (2px accent offset), ≥44px targets, ARIA tabs
-pattern, timeline stages are `<button>`s with `aria-current="step"` +
-`aria-live` detail panel, state never colour-alone (labels everywhere),
-contrast tokens per table above. Light theme is a first-class citizen
-(paper), not an inversion afterthought.
+## Responsive breakpoints
 
-## Signature: the recovery timeline
+- ≤1080px: hero stacks (copy above terminal).
+- ≤900px: docs sidebar becomes horizontal scroll nav above content.
+- ≤760px: nav collapses behind `.nav-toggle` (button, `aria-expanded`).
+- ≤480px: hero h1 2rem, terminal code wraps, tables scroll within `.table-wrap`.
+- QA widths: 375 / 768 / 1024 / 1440.
 
-Six stages — AGENT SESSION → CHECKPOINT → UNEXPECTED FAILURE → DRIFT
-DETECTED → RECOVERY → VERIFICATION — drawn as a technical rail diagram:
-square nodes on a hairline, mono stage labels, orange progress fill,
-failure node in danger, detail panel showing the real command + truthful
-output per stage. Interactive (click/keys/autoplay), understandable with
-zero paragraphs. Real concepts only: `ares checkpoint`, SIGKILL window,
-`ares status` drift verdict, worktree restore, hash verification.
+## SEO / deployment
+
+- Every page: title, meta description, OG + Twitter card tags, canonical
+  (live base `https://agentresilience.vercel.app`), theme-color.
+- `sitemap.xml`, `robots.txt` (points at sitemap; allows all crawlers).
+- JSON-LD `SoftwareApplication` on homepage.
+- Static only: no build step, no backend, no API keys. Deployable to
+  Cloudflare Pages / GitHub Pages / any static host from `website/`.
+  `_headers` ships a strict CSP (self-only; GitHub API allowed for the
+  releases fetch) — see `website/_headers`.

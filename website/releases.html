@@ -30,18 +30,15 @@
 <main id="main">
 <div class="wrap">
 <div class="page-head">
-<p class="sec-index">Releases — GitHub</p>
 <h1>Releases</h1>
 <p class="lede">Release notes and downloads come straight from GitHub. Verify the checksum before you run anything.</p>
 </div>
 <div class="stack">
 <section aria-labelledby="latest-title">
-<p class="sec-index">01 — Latest releases</p>
 <h2 id="latest-title">Latest releases</h2>
 <div id="release-list" class="stack"><p>Loading releases from GitHub…</p></div>
 </section>
 <section class="panel" aria-labelledby="tarball-title">
-<p class="sec-index">02 — Install from a release</p>
 <div class="panel-head"><h2 id="tarball-title">Install from a release</h2></div>
 <p>The v0.1.0 tarball is <code>agentresilience-0.1.0.tgz</code>, built from the repository's <code>dist/</code> output. Download it from the GitHub release above, unpack it, and run the CLI with <code>node dist/cli.js</code>.</p>
 <p>Expected SHA-256:</p>
@@ -54,32 +51,22 @@ sha256sum agentresilience-0.1.0.tgz</code></pre></div>
 <p>Compare the printed hash with the expected value above — and with the checksum in the release notes — before running the unpacked code.</p>
 </section>
 <section class="panel" aria-labelledby="npm-title">
-<p class="sec-index">03 — Not on npm (yet)</p>
 <div class="panel-head"><h2 id="npm-title">Not on npm (yet)</h2></div>
 <p>Plainly put: as of v0.1.0, the npm registry has no <code>agentresilience</code> package (checked against the registry). Installing from source is the verified path — see <a href="install.html">Install</a> for the full steps.</p>
 <p>Publishing to npm is planned for a future release. No date is promised.</p>
 </section>
-<section aria-labelledby="policy-title">
-<p class="sec-index">04 — Release policy</p>
-<h2 id="policy-title">Release policy</h2>
-<div class="rows">
-<div class="row">
-<h3>Versioning</h3>
-<p>SemVer-oriented intention: patch releases for fixes, minor releases for backwards-compatible features, major releases for breaking changes.</p>
-</div>
-<div class="row">
-<h3>Tags</h3>
-<p>Releases are tagged <code>vX.Y.Z</code> (for example <code>v0.1.0</code>) in the repository.</p>
-</div>
-<div class="row">
-<h3>Checksums</h3>
-<p>SHA-256 checksums are published in the release notes so every download can be verified before use.</p>
-</div>
-<div class="row">
-<h3>Source archives</h3>
-<p>GitHub automatically attaches source archives to every release, in addition to any built artifacts.</p>
-</div>
-</div>
+<section class="panel" aria-labelledby="policy-title">
+<div class="panel-head"><h2 id="policy-title">Release policy</h2></div>
+<dl class="kv">
+<dt>Versioning</dt>
+<dd>SemVer-oriented intention: patch releases for fixes, minor releases for backwards-compatible features, major releases for breaking changes.</dd>
+<dt>Tags</dt>
+<dd>Releases are tagged <code>vX.Y.Z</code> (for example <code>v0.1.0</code>) in the repository.</dd>
+<dt>Checksums</dt>
+<dd>SHA-256 checksums are published in the release notes so every download can be verified before use.</dd>
+<dt>Source archives</dt>
+<dd>GitHub automatically attaches source archives to every release, in addition to any built artifacts.</dd>
+</dl>
 </section>
 </div>
 </div>
