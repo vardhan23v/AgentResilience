@@ -17,18 +17,16 @@ python3 -m http.server 4173 --directory website
 # then open http://localhost:4173/
 ```
 
-## Deployment (not yet deployed)
+## Deployment
 
-Cloudflare Pages (or any static host):
+**Live:** https://agentresilience.vercel.app (Vercel project `agentresilience`)
 
-- Build command: *(none — leave empty)*
-- Build output directory: `website`
-- Root directory (if deploying monorepo-style): repository root
+- `vercel.json` carries the strict CSP headers (`script-src 'self'`, GitHub
+  API allowed via `connect-src` only for the Releases page fetch).
+- `_headers` carries the same policy for Cloudflare Pages if ever used.
+- Redeploy: `vercel deploy --prod` from this directory.
+- No build command, no environment variables, no framework preset needed.
 
-`_headers` ships a strict CSP (`script-src 'self'`, GitHub API allowed via
-`connect-src` only for the Releases page fetch).
-
-> **Domain status:** canonical/OG/sitemap URLs use the planned base
-> `https://agentresilience.dev`. No custom domain is configured yet —
-> update those URLs (and `robots.txt`) when a domain is actually assigned.
-> Do not claim the domain until it resolves to this site.
+> **Domain status:** canonical/OG/sitemap URLs point at the live
+> `agentresilience.vercel.app`. If a custom domain is assigned later,
+> update those URLs (and `robots.txt`) to it.

@@ -1,7 +1,7 @@
 # AgentResilience Website — Design System
 
-<!-- Canonical base URL below is PLANNED (no custom domain is configured yet).
-     Update every canonical/OG URL when a domain is actually assigned. -->
+<!-- Canonical base URL: https://agentresilience.vercel.app (live Vercel deployment).
+     Update every canonical/OG URL if a custom domain is assigned later. -->
 
 ## Brand principles
 
@@ -104,7 +104,7 @@ docs layout `240px 1fr` collapsing to single column under 900px.
 ## SEO / deployment
 
 - Every page: title, meta description, OG + Twitter card tags, canonical
-  (planned base `https://agentresilience.dev` — see note at top), theme-color.
+  (live base `https://agentresilience.vercel.app`), theme-color.
 - `sitemap.xml`, `robots.txt` (points at sitemap; allows all crawlers).
 - JSON-LD `SoftwareApplication` on homepage.
 - Static only: no build step, no backend, no API keys. Deployable to
